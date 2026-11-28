@@ -169,6 +169,71 @@ public class StartNativePlugin extends Plugin {
     }
 
     @PluginMethod
+    public void pickFiles(PluginCall call) {
+        Intent in = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        in.addCategory(Intent.CATEGORY_OPENABLE);
+        in.setType("*/*");
+        in.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"image/*", "application/pdf"});
+        in.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+        startActivityForResult(call, in, "pickDone");
+    }
+
+    @com.getcapacitor.annotation.ActivityCallback
+    private void pickDone(PluginCall call, androidx.activity.result.ActivityResult res) {
+        if (call == null) return;
+        if (res.getResultCode() != android.app.Activity.RESULT_OK || res.getData() == null) {
+            JSObject o = new JSObject();
+            o.put("files", new JSArray());
+            call.resolve(o);
+            return;
+        }
+        try {
+            Intent d = res.getData();
+            java.util.List<Uri> uris = new java.util.ArrayList<>();
+            if (d.getClipData() != null) {
+                for (int i = 0; i < d.getClipData().getItemCount(); i++) uris.add(d.getClipData().getItemAt(i).getUri());
+            } else if (d.getData() != null) {
+                uris.add(d.getData());
+            }
+            JSArray arr = new JSArray();
+            ContentResolver cr = getContext().getContentResolver();
+            for (Uri u : uris) {
+                String name = "bestand";
+                Cursor c = cr.query(u, null, null, null, null);
+                if (c != null) {
+                    try {
+                        int ix = c.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME);
+                        if (c.moveToFirst() && ix >= 0) name = c.getString(ix);
+                    } finally {
+                        c.close();
+                    }
+                }
+                String mime = cr.getType(u);
+                java.io.InputStream is = cr.openInputStream(u);
+                java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+                byte[] buf = new byte[65536];
+                int n;
+                while ((n = is.read(buf)) > 0) {
+                    bo.write(buf, 0, n);
+                    if (bo.size() > 26 * 1024 * 1024) break;
+                }
+                is.close();
+                JSObject f = new JSObject();
+                f.put("name", name);
+                f.put("mime", mime == null ? "application/octet-stream" : mime);
+                f.put("big", bo.size() > 25 * 1024 * 1024);
+                f.put("data", bo.size() > 25 * 1024 * 1024 ? "" : android.util.Base64.encodeToString(bo.toByteArray(), android.util.Base64.NO_WRAP));
+                arr.put(f);
+            }
+            JSObject o = new JSObject();
+            o.put("files", arr);
+            call.resolve(o);
+        } catch (Exception e) {
+            call.reject("Kan het bestand niet lezen");
+        }
+    }
+
+    @PluginMethod
     public void openFile(PluginCall call) {
         try {
             String name = call.getString("name", "bestand").replaceAll("[^A-Za-z0-9._-]", "_");
