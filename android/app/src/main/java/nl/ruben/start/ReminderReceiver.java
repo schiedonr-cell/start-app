@@ -23,7 +23,14 @@ public class ReminderReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
         if ("timer".equals(intent.getStringExtra("type"))) {
-            showTimer(context, intent.getStringExtra("title"), intent.getStringExtra("text"));
+            try {
+                Intent si = new Intent(context, TimerAlarmService.class);
+                si.putExtra("title", intent.getStringExtra("title"));
+                si.putExtra("text", intent.getStringExtra("text"));
+                androidx.core.content.ContextCompat.startForegroundService(context, si);
+            } catch (Exception e) {
+                showTimer(context, intent.getStringExtra("title"), intent.getStringExtra("text"));
+            }
             return;
         }
         if ("later".equals(intent.getStringExtra("type"))) {
@@ -135,6 +142,7 @@ public class ReminderReceiver extends BroadcastReceiver {
         Intent in = new Intent(context, ReminderReceiver.class);
         PendingIntent pi = PendingIntent.getBroadcast(context, TIMER_ID, in, flags);
         am.cancel(pi);
+        context.stopService(new Intent(context, TimerAlarmService.class));
         NotificationManagerCompat.from(context).cancel(TIMER_ID);
     }
 
