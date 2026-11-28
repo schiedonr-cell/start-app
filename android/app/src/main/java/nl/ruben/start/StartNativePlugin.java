@@ -169,6 +169,33 @@ public class StartNativePlugin extends Plugin {
     }
 
     @PluginMethod
+    public void openFile(PluginCall call) {
+        try {
+            String name = call.getString("name", "bestand").replaceAll("[^A-Za-z0-9._-]", "_");
+            String mime = call.getString("mime", "*/*");
+            String data = call.getString("data", "");
+            byte[] bytes = android.util.Base64.decode(data, android.util.Base64.DEFAULT);
+            java.io.File dir = new java.io.File(getContext().getCacheDir(), "shared");
+            dir.mkdirs();
+            java.io.File f = new java.io.File(dir, name);
+            java.io.FileOutputStream o = new java.io.FileOutputStream(f);
+            try {
+                o.write(bytes);
+            } finally {
+                o.close();
+            }
+            android.net.Uri u = androidx.core.content.FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", f);
+            android.content.Intent in = new android.content.Intent(android.content.Intent.ACTION_VIEW);
+            in.setDataAndType(u, mime);
+            in.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION | android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(in);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("Kan het bestand niet openen");
+        }
+    }
+
+    @PluginMethod
     public void startTimer(PluginCall call) {
         Long at = call.getLong("at");
         if (at == null) { call.resolve(); return; }
