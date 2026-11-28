@@ -67,6 +67,16 @@ nav button{font-size:15px;padding:12px 2px}
 .ne input[type=checkbox]{width:20px;height:20px;padding:0;margin:0 8px 0 0;display:inline-block;vertical-align:middle}
 .fab{position:fixed;right:20px;bottom:calc(86px + env(safe-area-inset-bottom,0px));width:60px;height:60px;border-radius:50%;border:0;background:var(--ac);color:var(--acx);font-size:32px;font-weight:700;z-index:6;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 .ngrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.nmas{column-count:2;column-gap:10px;margin-top:8px}.nmas.one{column-count:1}
+.nmas .nt{break-inside:avoid;margin:0 0 10px;min-height:0;border-radius:18px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.nmas .nt{white-space:normal;overflow-wrap:anywhere}
+.nmas .nt b{font-size:17px;line-height:1.25;margin-bottom:6px;overflow-wrap:anywhere}
+.nmas .nt .nl{font-size:14.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+.nmas .nt .nd{display:block;font-size:12px;margin-top:10px;opacity:.65}
+.nhd{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin:18px 2px 4px}
+.nchips{display:flex;gap:8px;overflow-x:auto;margin:12px 0;padding-bottom:4px}.nchips button{flex:none}
+.nsr{display:flex;gap:8px;align-items:center}.nsr input{flex:1;border-radius:999px;padding-left:18px;margin:0}
+.nsw{display:flex;gap:10px;margin:8px 0 4px}.nsw button{width:34px;height:34px;border-radius:50%;border:2px solid var(--ln);padding:0}.nsw button.on{border:3px solid var(--ink)}
 .nt{text-align:left;background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:12px;min-height:110px;overflow:hidden;display:block;width:100%}
 .nt b{display:block;margin-bottom:6px}.nt p{font-size:14px;color:var(--mut);max-height:4.6em;overflow:hidden}
 .mic{display:none}.dok .mic{display:inline-block}
@@ -264,15 +274,22 @@ function nts(){S.notes=S.notes||[];return S.notes}
 function nget(id){return nts().filter(function(n){return n.id==id})[0]}
 function ntext(n){return n.html?new DOMParser().parseFromString(n.html,"text/html").body.textContent.trim():(n.t||"")}
 function ntitle(n){return n.title||ntext(n).slice(0,30)||"Zonder titel"}
+var NCOL=[["","","Standaard"],["#f9e58f","#1b1608","Geel"],["#f8c291","#1b1608","Oranje"],["#b8e3b0","#14260f","Groen"],["#a9d6f5","#0d2233","Blauw"],["#d6bdf0","#24123a","Paars"],["#f6bdd2","#3a1022","Roze"]];
+function nlines(n){var h=(n.html||esc(n.t||"").replace(/\n/g,"<br>")).replace(/<input[^>]*checked[^>]*>/gi,"\u2611 ").replace(/<input[^>]*>/gi,"\u2610 ").replace(/<\/(div|p|li|h\d)>|<br\s*\/?>/gi,"\n");var t=new DOMParser().parseFromString(h,"text/html").body.textContent;return t.split("\n").map(function(x){return x.trim()}).filter(Boolean)}
+function nrel(ts){if(!ts)return"";var d=Math.floor((new Date(new Date().toDateString())-new Date(new Date(ts).toDateString()))/864e5);if(d<=0)return"Vandaag";if(d==1)return"Gisteren";if(d<7)return d+" dagen geleden";return new Date(ts).toLocaleDateString("nl-NL",{day:"numeric",month:"short"})}
+function ncard(n){var c=NCOL[n.c||0],st=c[0]?' style="background:'+c[0]+';color:'+c[1]+';border-color:'+c[0]+'"':'',ls=nlines(n);if(n.title&&ls.length&&ls[0]==n.title)ls=ls.slice(1);
+ return'<button class="nt" data-nopen="'+n.id+'"'+st+'>'+(n.title?'<b>'+(n.pin?"\uD83D\uDCCC ":"")+esc(n.title)+'</b>':(n.pin?'<b>\uD83D\uDCCC</b>':''))+(ls.length?'<span class="nl">'+esc(ls.slice(0,9).join("\n"))+'</span>':(n.title?'':'<span class="nl">Lege notitie</span>'))+'<span class="nd">'+nrel(n.ts)+'</span></button>'}
 function notesList(){var fo=S.nfo||"",q=(S.q||"").toLowerCase();
  var a=nts().filter(function(n){return(!fo||n.f==fo)&&(!q||(ntitle(n)+" "+ntext(n)).toLowerCase().indexOf(q)>-1)});
  a.sort(function(x,y){return(y.pin?1:0)-(x.pin?1:0)||(y.ts||0)-(x.ts||0)});
  if(!a.length)return'<p class="mut" style="margin-top:10px">Geen notities. Tik op + om er een te maken.</p>';
- return'<div class="ngrid">'+a.map(function(n){return'<button class="nt" data-nopen="'+n.id+'"><b>'+(n.pin?"📌 ":"")+esc(ntitle(n))+'</b><p>'+esc(ntext(n).slice(0,140))+'</p></button>'}).join("")+'</div>'}
+ var gr=[],key=null,cls='nmas'+(S.nview=="1"?' one':'');
+ a.forEach(function(n){var k=n.pin?"Vastgezet":new Date(n.ts||0).toLocaleDateString("nl-NL",{month:"long",year:"numeric"});if(k!=key){key=k;gr.push({k:k,l:[]})}gr[gr.length-1].l.push(n)});
+ return gr.map(function(g){return'<div class="nhd">'+esc(g.k)+'</div><div class="'+cls+'">'+g.l.map(ncard).join("")+'</div>'}).join("")}
 function noteEd(){var n=nget(NID);if(!n)return"";if(!n.html&&n.t)n.html=esc(n.t).replace(/\n/g,"<br>");
  var o=fol().map(function(f){return'<option'+(n.f==f?" selected":"")+'>'+esc(f)+'</option>'}).join("");
  var tb=[["h","Kop"],["p","Tekst"],["b","Dik"],["i","Cursief"],["u","Onderstreept"],["s","Doorhalen"],["ul","• Lijst"],["ol","1. Lijst"],["ck","☐ Check"]].map(function(a){return'<button data-fmt="'+a[0]+'" tabindex="-1">'+a[1]+'</button>'}).join("");
- return'<div class="row" style="justify-content:space-between"><button class="sm s" data-ndone="1">← Klaar</button><button class="sm s" data-nxd="1" style="color:#e07a5f">Verwijderen</button></div><label for="ntitle">Titel (optioneel)</label><input id="ntitle" value="'+esc(n.title||"")+'"><div class="row"><div style="flex:1"><label for="nfold">Map</label><select id="nfold">'+o+'</select></div><div><label for="npin">Vastzetten</label><br><input id="npin" type="checkbox" style="width:30px;height:30px"'+(n.pin?" checked":"")+'></div></div><button class="sm s mic" data-mic="ne" style="margin-top:10px">🎤 Inspreken</button><div class="tbar">'+tb+'</div><div id="ne" class="ne" contenteditable="true">'+(n.html||"")+'</div>'}
+ return'<div class="row" style="justify-content:space-between"><button class="sm s" data-ndone="1">← Klaar</button><button class="sm s" data-nxd="1" style="color:#e07a5f">Verwijderen</button></div><label for="ntitle">Titel (optioneel)</label><input id="ntitle" value="'+esc(n.title||"")+'"><div class="row"><div style="flex:1"><label for="nfold">Map</label><select id="nfold">'+o+'</select></div><div><label for="npin">Vastzetten</label><br><input id="npin" type="checkbox" style="width:30px;height:30px"'+(n.pin?" checked":"")+'></div></div><button class="sm s mic" data-mic="ne" style="margin-top:10px">🎤 Inspreken</button><div class="nsw">'+NCOL.map(function(c,i){return'<button data-nc="'+i+'" class="'+((n.c||0)==i?'on':'')+'" style="background:'+(c[0]||'var(--sf)')+'" aria-label="'+c[2]+'"></button>'}).join('')+'</div><div class="tbar">'+tb+'</div><div id="ne" class="ne" contenteditable="true"'+(NCOL[n.c||0][0]?' style="background:'+NCOL[n.c||0][0]+';color:'+NCOL[n.c||0][1]+';border-color:'+NCOL[n.c||0][0]+'"':'')+'>'+(n.html||"")+'</div>'}
 function updNote(){var n=nget(NID),e=document.getElementById("ne"),t=document.getElementById("ntitle");if(!n||!e)return;n.html=e.innerHTML;n.title=t.value;n.ts=Date.now();save()}
 function jget(k){var v=(S.jr||{})[k];if(!v)return null;return typeof v=="string"?{good:v,hard:"",next:"",done:[]}:v}
 function doneNames(){var seen={},a=[];(S.log[ds()]||[]).forEach(function(id){var x=get(id);if(!x)(S.dn||[]).forEach(function(q){if(q.item.id==id)x=q.item});if(x&&!seen[id]){seen[id]=1;a.push(x.n)}});return a}
@@ -288,10 +305,11 @@ function postvak(){var sb=tab=="notes"?"notes":tab=="jr"?"jr":"inbox";
   if(!inb().length)h+='<p class="mut">De inbox is leeg.</p>';
   inb().forEach(function(q,i){h+='<div class="card"><p>'+esc(q.t)+'</p><div class="row"><button class="sm" data-it="'+i+'">Taak</button>'+fol().map(function(f,j){return'<button class="sm s" data-ino="'+i+'" data-fo="'+j+'">'+esc(f)+'</button>'}).join("")+'<button class="x" data-ide="'+i+'" aria-label="Verwijder">✕</button></div></div>'})}
  else if(sb=="notes"){
-  var fo=S.nfo||"";
-  h+='<div class="row" style="margin:12px 0"><button class="sm'+(fo?" s":"")+'" data-nfo="">Alles</button>'+fol().map(function(f){return'<button class="sm'+(fo==f?"":" s")+'" data-nfo="'+esc(f)+'">'+esc(f)+'</button>'}).join("")+'</div>';
-  h+='<input id="nq" placeholder="Zoek in notities…" value="'+esc(S.q||"")+'"><div id="nl">'+notesList()+'</div>';
-  h+='<div class="card" style="margin-top:14px"><label for="nf">Nieuwe map</label><input id="nf"><button class="btn s" data-fa="1">Map toevoegen</button></div><button class="fab" data-nn="1" aria-label="Nieuwe notitie">+</button>'}
+  var fo=S.nfo||"",cnt=function(f){return nts().filter(function(n){return n.f==f}).length};
+  h+='<div class="nsr"><input id="nq" placeholder="Zoek in notities\u2026" value="'+esc(S.q||"")+'"><button class="sm s" data-nvw="1" aria-label="Weergave wisselen" style="font-size:20px">'+(S.nview=="1"?"\u25A6":"\u2630")+'</button></div>';
+  h+='<div class="nchips"><button class="sm'+(fo?" s":"")+'" data-nfo="">Alles '+nts().length+'</button>'+fol().map(function(f){return'<button class="sm'+(fo==f?"":" s")+'" data-nfo="'+esc(f)+'">'+esc(f)+' '+cnt(f)+'</button>'}).join("")+'<button class="sm s" data-nfa="1">+ Map</button></div>';
+  if(S.nfaOn)h+='<div class="row" style="flex-wrap:nowrap"><input id="nf" placeholder="Naam van de map" style="margin:0"><button class="sm" data-fa="1">Toevoegen</button></div>';
+  h+='<div id="nl">'+notesList()+'</div><button class="fab" data-nn="1" aria-label="Nieuwe notitie">+</button>'}
  else{var ks=Object.keys(S.jr||{}).sort().reverse();
   h+=ks.length?ks.map(function(k){var j=jget(k),dt=new Date(k+"T12:00:00").toLocaleDateString("nl-NL",{weekday:"long",day:"numeric",month:"long"});return'<div class="card"><p class="mut">'+dt+'</p>'+((j.done||[]).length?'<p><b>Gedaan:</b> '+esc(j.done.join(", "))+'</p>':'')+(j.good?'<p style="margin-top:6px"><b>Ging goed:</b> '+esc(j.good)+'</p>':'')+(j.hard?'<p style="margin-top:6px"><b>Lastig:</b> '+esc(j.hard)+'</p>':'')+(j.next?'<p style="margin-top:6px"><b>Stap voor morgen:</b> '+esc(j.next)+'</p>':'')+'</div>'}).join(""):'<p class="mut">Nog geen dagboek. Sluit onderaan Dag je dag af.</p>'}
  return h}
@@ -585,7 +603,10 @@ document.addEventListener("click",function(e){
  else if(d.ide!==undefined){inb().splice(+d.ide,1);save();render()}
  else if(d.nb){S.notes=S.notes||[];var nn=S.notes.filter(function(n){return n.id==d.nb})[0];S.notes=S.notes.filter(function(n){return n.id!=d.nb});if(nn)inb().unshift({id:"i"+Date.now(),t:nn.t});save();render()}
  else if(d.nd){S.notes=(S.notes||[]).filter(function(n){return n.id!=d.nd});save();render()}
- else if(d.fa){var nf=document.getElementById("nf").value.trim();if(nf&&fol().indexOf(nf)<0){fol().push(nf);save()}render()}
+ else if(d.fa){var nf=document.getElementById("nf").value.trim();if(nf&&fol().indexOf(nf)<0){fol().push(nf)}S.nfaOn=false;save();render()}
+ else if(d.nfa){S.nfaOn=!S.nfaOn;render()}
+ else if(d.nvw){S.nview=S.nview=="1"?"2":"1";save();render()}
+ else if(d.nc!==undefined){var nn1=nget(NID);if(nn1){nn1.c=+d.nc;nn1.ts=Date.now();save();render()}}
  else if(d.jw){S.jr=S.jr||{};var jt2=document.getElementById("jt").value.trim();if(jt2)S.jr[ds()]=jt2;else delete S.jr[ds()];save();t.textContent="Opgeslagen"}
  else if(d.hv){S.heavy=S.heavy||{};if(S.heavy[ds()])delete S.heavy[ds()];else{S.heavy[ds()]=1;S.en=0}save();render()}
  else if(d.more){MM=5;begin(d.more);MM=0}
