@@ -234,6 +234,38 @@ public class StartNativePlugin extends Plugin {
     }
 
     @PluginMethod
+    public void pdfThumb(PluginCall call) {
+        try {
+            byte[] bytes = android.util.Base64.decode(call.getString("data", ""), android.util.Base64.DEFAULT);
+            java.io.File f = new java.io.File(getContext().getCacheDir(), "pdfthumb.pdf");
+            java.io.FileOutputStream o = new java.io.FileOutputStream(f);
+            try {
+                o.write(bytes);
+            } finally {
+                o.close();
+            }
+            android.os.ParcelFileDescriptor pfd = android.os.ParcelFileDescriptor.open(f, android.os.ParcelFileDescriptor.MODE_READ_ONLY);
+            android.graphics.pdf.PdfRenderer r = new android.graphics.pdf.PdfRenderer(pfd);
+            android.graphics.pdf.PdfRenderer.Page pg = r.openPage(0);
+            int w = 480;
+            int h = Math.max(1, (int) ((long) w * pg.getHeight() / Math.max(1, pg.getWidth())));
+            android.graphics.Bitmap bm = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888);
+            bm.eraseColor(android.graphics.Color.WHITE);
+            pg.render(bm, null, null, android.graphics.pdf.PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
+            pg.close();
+            r.close();
+            pfd.close();
+            java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
+            bm.compress(android.graphics.Bitmap.CompressFormat.JPEG, 80, bo);
+            JSObject res = new JSObject();
+            res.put("data", android.util.Base64.encodeToString(bo.toByteArray(), android.util.Base64.NO_WRAP));
+            call.resolve(res);
+        } catch (Throwable e) {
+            call.reject("geen voorbeeld");
+        }
+    }
+
+    @PluginMethod
     public void openFile(PluginCall call) {
         try {
             String name = call.getString("name", "bestand").replaceAll("[^A-Za-z0-9._-]", "_");
