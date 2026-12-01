@@ -37,7 +37,7 @@ nav{position:fixed;left:0;right:0;bottom:0;background:var(--sf);border-top:1px s
 nav div{display:flex;width:100%;max-width:520px}
 nav button{flex:1;border:0;background:none;padding:14px;font-weight:700;color:var(--mut)}
 nav button[aria-current=true]{color:var(--ac);box-shadow:inset 0 3px 0 var(--ac)}
-input,select{font:inherit;width:100%;padding:12px;border-radius:12px;border:2px solid var(--ln);background:var(--bg);color:var(--ink);margin:4px 0 10px}
+input,select,textarea{font:inherit;font:inherit;width:100%;padding:12px;border-radius:12px;border:2px solid var(--ln);background:var(--bg);color:var(--ink);margin:4px 0 10px}
 label{font-size:15px;color:var(--mut)}
 details summary{cursor:pointer;font-weight:700;color:var(--ac);padding:6px 0}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
@@ -206,7 +206,10 @@ var FULLT="Vandaag staan al 3 taken. Haal er eerst één weg of zet hem naar Dez
 function get(id){return S.items.filter(function(x){return x.id==id})[0]}
 function bd(x){return((S.dur||{})[ds()]||{})[x.id]||mins(x)}
 function mins(x){var e=S.en;return x.mm?x.mm[e]:e==0?Math.max(2,Math.round(x.m/3)):e==1?Math.max(3,Math.round(x.m*.7)):x.m}
-function txt(x){return x.v?x.v[S.en]:x.s}
+function stp(x){var a=x.ss&&x.ss.length?x.ss:null;return a?a[hsh(x.id+dstr(new Date()))%a.length]:(x.s||"")}
+function txt(x){return x.v?x.v[S.en]:stp(x)}
+function lines(v){return String(v||"").split(/\n+/).map(function(t){return t.trim()}).filter(Boolean)}
+var HSTEP="Een heel klein begin, zodat starten makkelijk is. Zet er meerdere onder elkaar (elke regel een andere), dan kiest de app elke dag een andere.";
 function due(x){if(x.k=="taak")return tdate(x)==ds()&&since(x.id)>0;return x.iv?since(x.id)>=x.iv:since(x.id)>0}
 function score(x){return x.iv?since(x.id)/x.iv:Math.min(since(x.id),14)/7}
 function ranked(f){var c=S.items.filter(function(x){return x.l<=S.en&&due(x)&&f(x)});c.sort(function(a,b){return(score(b)-score(a))||(Math.random()-.5)});return c}
@@ -230,7 +233,7 @@ function chips(){var h='<div class="chips">';LV.forEach(function(l,i){h+='<butto
 function nu(){
  if(scr=="start"||scr=="energie"){var h='<h1>Hoe is je energie nu?</h1><div class="en">';LV.forEach(function(l,i){h+='<button data-e="'+i+'" style="--c:'+l[2]+'">'+l[0]+'<br><span style="font-weight:400;font-size:16px">'+l[1]+'</span></button>'});return h+'</div>'}
  if(!cur)return'<div class="card mid"><h1>Rust is ook goed</h1><p class="mut">Voor nu past er niets meer bij je energie. Dat is prima.</p></div><button class="btn s" data-r="1">Terug naar mijn dag</button>';
- return'<div class="card"><p class="mut">Probeer dit eens</p><h1>'+esc(cur.n)+'</h1><p>Eerste stap: '+esc(cur.s)+'</p>'+(cur.k=="routine"&&better(cur.id)?'<p class="mut">'+better(cur.id)+'</p>':'')+'<div class="stack"><button class="btn" data-go="'+cur.id+'">Begin</button><button class="btn s" data-no="1">Niet nu</button></div></div><button class="btn s" style="border:0;color:var(--mut)" data-r="1">Terug naar mijn dag</button>';
+ return'<div class="card"><p class="mut">Probeer dit eens</p><h1>'+esc(cur.n)+'</h1><p>Eerste stap: '+esc(stp(cur))+'</p>'+(cur.k=="routine"&&better(cur.id)?'<p class="mut">'+better(cur.id)+'</p>':'')+'<div class="stack"><button class="btn" data-go="'+cur.id+'">Begin</button><button class="btn s" data-no="1">Niet nu</button></div></div><button class="btn s" style="border:0;color:var(--mut)" data-r="1">Terug naar mijn dag</button>';
 }
 var NOTE="";
 function sw(x){return x.k=="huis"&&since(x.id)>0}
@@ -263,11 +266,11 @@ function taken(){
  return h}
 function edit(){var x=get(EID);if(!x)return"";
  var f=function(id,l,v,t){return'<label for="'+id+'">'+l+'</label><input id="'+id+'"'+(t?' type="'+t+'"':'')+' value="'+esc(v)+'">'};
- var h='<h1>Bewerken</h1>'+f("en","Naam",x.n)+f("es","Eerste stap (heel klein)",x.s||"");
+ var h='<h1>Bewerken</h1>'+f("en","Naam",x.n)+(function(){var a=x.ss&&x.ss.length?x.ss:[x.s||""];return'<label for="es">Eerste stap</label>'+'<p class="mut" style="margin:2px 0 6px;font-size:13px">'+HSTEP+'</p><textarea id="es" rows="3">'+esc(a.join("\n"))+'</textarea>'})();
  if(x.mm)h+=f("m0","Minuten bij lage energie",x.mm[0],"number")+f("m1","Minuten bij normale energie",x.mm[1],"number")+f("m2","Minuten bij hoge energie",x.mm[2],"number")+f("v0","Tekst lage energie",x.v[0])+f("v1","Tekst normale energie",x.v[1])+f("v2","Tekst hoge energie",x.v[2]);
- else{h+='<label for="el">Energie die ervoor nodig is</label><select id="el">'+["Laag","Midden","Hoog"].map(function(n,i){return'<option value="'+i+'"'+(x.l==i?" selected":"")+'>'+n+'</option>'}).join("")+'</select>'+f("em","Minuten (bij hoge energie)",x.m,"number");
-  if(x.k!="vast")h+='<label for="ek">Soort</label><select id="ek"><option value="taak"'+(x.k=="taak"?" selected":"")+'>Taak (eenmalig)</option><option value="huis"'+(x.k=="huis"?" selected":"")+'>Huishouden (herhaalt)</option></select><label for="eb">Bij een taak: in welk vak</label><select id="eb">'+BN.map(function(n,i){return'<option value="'+i+'"'+(x.b===i?" selected":"")+'>'+n+'</option>'}).join("")+'</select>';
-  h+=f("ei","Herhaalt elke ... dagen (huishouden)",x.iv||"","number");if(x.k=="huis")h+='<label for="eg">Grote klus?</label><select id="eg"><option value="0">Nee, telt als 1 van de 3</option><option value="1"'+(big(x)?" selected":"")+'>Ja, dan alleen deze klus die dag</option></select>'}
+ else{h+='<label for="el">Hoeveel energie kost dit?</label><p class="mut" style="margin:2px 0 6px;font-size:13px">Elke ochtend kies je hoeveel energie je hebt. Op een dag met weinig energie laat de app alleen klusjes met &quot;Laag&quot; zien. Zo vraagt de app niet te veel van je.</p><select id="el">'+["Laag","Midden","Hoog"].map(function(n,i){return'<option value="'+i+'"'+(x.l==i?" selected":"")+'>'+n+'</option>'}).join("")+'</select>'+f("em","Hoe lang duurt het? (minuten)",x.m,"number")+'<p class="mut" style="margin:2px 0 6px;font-size:13px">Zoveel minuten als je veel energie hebt. Heb je minder energie, dan maakt de app het korter: ongeveer 70% bij gemiddelde en een derde bij weinig energie.</p>';
+  if(x.k!="vast")h+='<label for="ek">Soort</label><p class="mut" style="margin:2px 0 6px;font-size:13px">Taak = doe je één keer. Huishouden = komt vanzelf terug.</p><select id="ek"><option value="taak"'+(x.k=="taak"?" selected":"")+'>Taak (eenmalig)</option><option value="huis"'+(x.k=="huis"?" selected":"")+'>Huishouden (herhaalt)</option></select><label for="eb">Bij een taak: in welk vak</label><p class="mut" style="margin:2px 0 6px;font-size:13px">Onder welke kop de taak in je takenlijst staat.</p><select id="eb">'+BN.map(function(n,i){return'<option value="'+i+'"'+(x.b===i?" selected":"")+'>'+n+'</option>'}).join("")+'</select>';
+  h+=f("ei","Komt terug na ... dagen",x.iv||"","number")+'<p class="mut" style="margin:2px 0 6px;font-size:13px">Alleen voor huishouden: na hoeveel dagen het klusje terugkomt. Leeg = elke 7 dagen.</p>';if(x.k=="huis")h+='<label for="eg">Grote klus?</label><select id="eg"><option value="0">Nee, telt als 1 van de 3</option><option value="1"'+(big(x)?" selected":"")+'>Ja, dan alleen deze klus die dag</option></select>'}
  return h+'<button class="btn" data-es="1">Opslaan</button><button class="btn s" data-back2="1" style="margin-top:8px">Annuleren</button>'}
 function big(x){return!!x&&(x.g!==undefined?!!x.g:(x.id=="h10"||x.id=="h11"))}
 function wt(x){return 1}
@@ -347,11 +350,11 @@ function after(){var l=LAST,m=(S.mn||{})[ds()]||0,c=S.cap||90,h='<div class="mid
  if(HV()||m>=c)return h+'<div class="card mid"><p>Dit is genoeg voor nu.</p><p class="mut" style="margin-top:6px">Je hebt vandaag al ±'+m+' minuten gedaan. Rust is ook onderdeel van het plan.</p></div><button class="btn" data-r="1">Terug naar mijn dag</button>';
  var nx=l&&l.k!="routine"?ranked(function(x){return x.k=="routine"&&x.id!=l.id})[0]:pick();if(!nx)nx=pick();
  h+='<p class="mut mid">Zin om door te gaan?</p>';
- if(nx)h+='<div class="card"><h1>'+esc(nx.n)+'</h1><p>Eerste stap: '+esc(nx.s)+'</p><div class="stack"><button class="btn" data-go="'+nx.id+'">Begin</button></div></div>';
+ if(nx)h+='<div class="card"><h1>'+esc(nx.n)+'</h1><p>Eerste stap: '+esc(stp(nx))+'</p><div class="stack"><button class="btn" data-go="'+nx.id+'">Begin</button></div></div>';
  if(l&&get(l.id))h+='<button class="btn s" data-more="'+l.id+'" style="margin-top:8px">Nog 5 minuten '+esc(l.n.toLowerCase())+'</button>';
  return h+'<button class="btn s" data-r="1" style="margin-top:8px;border:0;color:var(--mut)">Klaar voor nu</button>'}
 var BID=null;
-function blkEd(){var x=get(BID);if(!x)return"";var m=sch()[BID];return'<h1>'+esc(x.n)+'</h1><p class="mut">Eerste stap: '+esc(x.s||"")+'</p><label for="bt">Starttijd</label><input id="bt" type="time" value="'+(m!==undefined?hm(m):"")+'"><label for="bdur">Duur (minuten)</label><input id="bdur" type="number" value="'+bd(x)+'"><button class="btn" data-bsv="1">Opslaan</button><button class="btn" data-bgo="1" style="margin-top:8px">Start nu</button>'+(BID=="r4"?'<button class="btn" data-cl="1" style="margin-top:8px">Dag afsluiten</button>':'')+'<button class="btn s" data-btr="1" style="margin-top:8px">Terug naar nog te plaatsen</button><button class="btn s" data-bx="1" style="margin-top:8px;border:0;color:var(--mut)">Annuleren</button>'}
+function blkEd(){var x=get(BID);if(!x)return"";var m=sch()[BID];return'<h1>'+esc(x.n)+'</h1><p class="mut">Eerste stap: '+esc(stp(x))+'</p><label for="bt">Starttijd</label><input id="bt" type="time" value="'+(m!==undefined?hm(m):"")+'"><label for="bdur">Duur (minuten)</label><input id="bdur" type="number" value="'+bd(x)+'"><button class="btn" data-bsv="1">Opslaan</button><button class="btn" data-bgo="1" style="margin-top:8px">Start nu</button>'+(BID=="r4"?'<button class="btn" data-cl="1" style="margin-top:8px">Dag afsluiten</button>':'')+'<button class="btn s" data-btr="1" style="margin-top:8px">Terug naar nog te plaatsen</button><button class="btn s" data-bx="1" style="margin-top:8px;border:0;color:var(--mut)">Annuleren</button>'}
 var PRE=0,HP=104,T0=420,T1=1440,DEFT=[510,780,1170];
 function hm(m){return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")}
 function tmin(t){var q=t.split(":");return +q[0]*60+ +q[1]}
@@ -466,20 +469,20 @@ function routines(){
  var h='<h1>Routines</h1>'+habitCard();
  var R="";S.items.forEach(function(x,i){if(x.k=="routine")R+=rowH(x,i)});
  h+='<h2>Mijn routines</h2><div class="card">'+(R||'<p class="mut">Nog geen routines.</p>')+'</div>';
- h+='<details class="card"><summary>Nieuwe routine</summary><label for="rn">Naam</label><input id="rn"><label for="rs">Eerste stap (heel klein)</label><input id="rs"><label for="rmn">Minuten (normale energie)</label><input id="rmn" type="number" value="10"><label for="rp">Dagdeel</label><select id="rp"><option value="0">Ochtend</option><option value="1" selected>Middag</option><option value="2">Avond</option></select><button class="btn" data-addr="1">Toevoegen</button></details>';
+ h+='<details class="card"><summary>Nieuwe routine</summary><label for="rn">Naam</label><input id="rn"><label for="rs">Eerste stap</label><p class="mut" style="margin:2px 0 6px;font-size:13px">Een heel klein begin. Zet er meerdere onder elkaar, dan kiest de app elke dag een andere.</p><textarea id="rs" rows="2"></textarea><label for="rmn">Minuten (normale energie)</label><input id="rmn" type="number" value="10"><label for="rp">Dagdeel</label><select id="rp"><option value="0">Ochtend</option><option value="1" selected>Middag</option><option value="2">Avond</option></select><button class="btn" data-addr="1">Toevoegen</button></details>';
  return h}
 function huis(){
  var h='<h1>Huishouden</h1>';
  var U="";S.items.forEach(function(x,i){if(x.k=="huis"||x.k=="vast")U+=rowH(x,i)});
  h+='<div class="card"><b>'+S.items.filter(function(x){return x.k=="huis"&&due(x)}).length+' klusjes aan de beurt</b></div><h2>Alle klusjes</h2><div class="card">'+U+'</div>';
- h+='<details class="card"><summary>Nieuw huishoudklusje</summary><label for="nn">Naam</label><input id="nn"><label for="ns">Eerste stap (heel klein)</label><input id="ns"><label for="nl">Energie die ervoor nodig is</label><select id="nl"><option value="0">Laag</option><option value="1">Midden</option><option value="2">Hoog</option></select><input id="nk" type="hidden" value="huis"><label for="nm">Minuten (bij hoge energie)</label><input id="nm" type="number" value="15"><label for="nv">Herhaalt elke ... dagen (leeg = elke 7 dagen)</label><input id="nv" type="number"><label for="ng">Grote klus?</label><select id="ng"><option value="0">Nee, telt als 1 van de 3</option><option value="1">Ja, dan alleen deze klus die dag</option></select><button class="btn" data-add="1">Toevoegen</button></details>';
+ h+='<details class="card"><summary>Nieuw huishoudklusje</summary><label for="nn">Naam</label><input id="nn"><label for="ns">Eerste stap</label><p class="mut" style="margin:2px 0 6px;font-size:13px">Een heel klein begin. Zet er meerdere onder elkaar, dan kiest de app elke dag een andere.</p><textarea id="ns" rows="2"></textarea><label for="nl">Hoeveel energie kost dit?</label><p class="mut" style="margin:2px 0 6px;font-size:13px">Elke ochtend kies je hoeveel energie je hebt. Op een dag met weinig energie laat de app alleen klusjes met &quot;Laag&quot; zien. Zo vraagt de app niet te veel van je.</p><select id="nl"><option value="0">Laag</option><option value="1">Midden</option><option value="2">Hoog</option></select><input id="nk" type="hidden" value="huis"><label for="nm">Hoe lang duurt het? (minuten)</label><p class="mut" style="margin:2px 0 6px;font-size:13px">Zoveel minuten als je veel energie hebt. Bij minder energie maakt de app het korter.</p><input id="nm" type="number" value="15"><label for="nv">Herhaalt elke ... dagen (leeg = elke 7 dagen)</label><input id="nv" type="number"><label for="ng">Grote klus?</label><select id="ng"><option value="0">Nee, telt als 1 van de 3</option><option value="1">Ja, dan alleen deze klus die dag</option></select><button class="btn" data-add="1">Toevoegen</button></details>';
  return h}
 /* ===== Android-koppeling ===== */
 var NP=null;try{if(window.Capacitor){if(Capacitor.Plugins&&Capacitor.Plugins.StartNative)NP=Capacitor.Plugins.StartNative;else if(Capacitor.registerPlugin)NP=Capacitor.registerPlugin("StartNative")}}catch(x){}
 var NT=null,NB=false,NQ=false,NMSG="",NSIG="",IMSG="";
 function calSoon(){if(!NP)return;clearTimeout(NT);NT=setTimeout(function(){nativeSync()},1200)}
 function calWant(k){var s=(S.sched||{})[k]||{},du=(S.dur||{})[k]||{},lg=S.log[k]||[],pl=((S.plan||{})[k]||[]).map(function(e){return e.id}),hv=(S.heavy||{})[k],a=[];
- Object.keys(s).forEach(function(id){var x=get(id);if(!x||lg.indexOf(id)>-1)return;var ok=x.k=="routine"||x.k=="vast"||(!hv&&(x.k=="taak"?tdate(x)==k:x.k=="huis"&&pl.indexOf(id)>-1));if(!ok)return;var d=du[id]||mins(x);a.push({id:id,n:x.n,s:x.s||"",m:s[id],e:Math.min(s[id]+d,1439),d:d})});return a}
+ Object.keys(s).forEach(function(id){var x=get(id);if(!x||lg.indexOf(id)>-1)return;var ok=x.k=="routine"||x.k=="vast"||(!hv&&(x.k=="taak"?tdate(x)==k:x.k=="huis"&&pl.indexOf(id)>-1));if(!ok)return;var d=du[id]||mins(x);a.push({id:id,n:x.n,s:stp(x),m:s[id],e:Math.min(s[id]+d,1439),d:d})});return a}
 function unplaced(){var s=sch(),n=0;S.items.forEach(function(x){if((x.k=="routine"||x.k=="vast")&&s[x.id]===undefined&&since(x.id)>0)n++});if(!HV()){ex().forEach(function(e){var x=get(e.id);if(x&&s[x.id]===undefined&&since(x.id)>0)n++});tt().forEach(function(x){if(s[x.id]===undefined&&since(x.id)>0)n++})}return n}
 var CEV={};
 function loadCal(){if(!NP||!NP.getEvents)return;var f0=new Date();f0.setHours(0,0,0,0);var f=f0.getTime()-14*864e5,t=f0.getTime()+180*864e5;NP.getEvents({from:f,to:t}).then(function(r){var m={};((r&&r.events)||[]).forEach(function(e){if(e.all)return;var d=new Date(e.s),k=dstr(d),mn=d.getHours()*60+d.getMinutes(),en=Math.min(Math.round((e.e-e.s)/60000),1440-mn);(m[k]=m[k]||[]).push({id:"cal:"+k+":"+mn+":"+m[k].length,t:hm(mn),n:e.n,dur:Math.max(15,en),cal:1})});CEV=m;if((tab=="dag"||tab=="week")&&scr=="start"&&!busy())render()}).catch(function(){})}
@@ -592,7 +595,7 @@ document.addEventListener("click",function(e){
  else if(d.cpy){var jt=JSON.stringify(S);var ok=function(){IMSG="Gekopieerd. Plak het in de andere versie bij Gegevens plakken.";render()};var fb=function(){var ta=document.createElement("textarea");ta.value=jt;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.focus();ta.select();var r=false;try{r=document.execCommand("copy")}catch(x){}ta.remove();IMSG=r?"Gekopieerd. Plak het in de andere versie bij Gegevens plakken.":"Kopiëren lukt niet.";render()};try{navigator.clipboard.writeText(jt).then(ok,fb)}catch(x){fb()}}
  else if(d.imp){var it=document.getElementById("imp").value.trim(),ob=null;try{ob=JSON.parse(it)}catch(x){}if(!ob||!Array.isArray(ob.items)||!ob.log){IMSG="Dit lijkt geen Start-gegevens. Kopieer ze opnieuw.";render()}else{IMSG="Gegevens teruggezet.";applyRemote({data:it,ts:Date.now()});save();render()}}
  else if(d.wk!==undefined){WK=d.wk=="0"?0:WK+ +d.wk;WSL=-1;render()}
- else if(d.addr){var rn0=document.getElementById("rn").value.trim();if(!rn0)return;var rm0=parseInt(document.getElementById("rmn").value)||10;S.items.push({id:"r"+Date.now(),n:rn0,k:"routine",p:+document.getElementById("rp").value,l:0,mm:[Math.max(2,Math.round(rm0/3)),rm0,Math.round(rm0*1.5)],v:["Kleine versie, rustig aan","Doe wat nu past","Ruimer de tijd"],s:document.getElementById("rs").value.trim()||"Begin met één minuut"});save();render()}
+ else if(d.addr){var rn0=document.getElementById("rn").value.trim();if(!rn0)return;var rm0=parseInt(document.getElementById("rmn").value)||10;S.items.push({id:"r"+Date.now(),n:rn0,k:"routine",p:+document.getElementById("rp").value,l:0,mm:[Math.max(2,Math.round(rm0/3)),rm0,Math.round(rm0*1.5)],v:["Kleine versie, rustig aan","Doe wat nu past","Ruimer de tijd"],s:lines(document.getElementById("rs").value)[0]||"Begin met één minuut",ss:lines(document.getElementById("rs").value).length>1?lines(document.getElementById("rs").value):undefined});save();render()}
  else if(d.se!==undefined){S.en=+d.se;save();render()}
  else if(d.e!==undefined){S.en=+d.e;save();skip=[];cur=pick();scr="kaart";render()}
  else if(d.r){stop();scr="start";render()}
@@ -670,7 +673,7 @@ document.addEventListener("click",function(e){
  else if(d.tdel){S.items=S.items.filter(function(x){return x.id!=d.tdel});save();render()}
  else if(d.ed){EID=d.ed;scr="edit";render()}
  else if(d.back2){scr="start";EID=null;render()}
- else if(d.es){var x=get(EID),g=function(i){var e=document.getElementById(i);return e?e.value.trim():""};x.n=g("en")||x.n;x.s=g("es")||x.s;
+ else if(d.es){var x=get(EID),g=function(i){var e=document.getElementById(i);return e?e.value.trim():""};x.n=g("en")||x.n;var ls=lines(g("es"));if(ls.length){x.s=ls[0];if(ls.length>1)x.ss=ls;else delete x.ss}
   if(x.mm){for(var i=0;i<3;i++){x.mm[i]=parseInt(g("m"+i))||x.mm[i];x.v[i]=g("v"+i)||x.v[i]}}
   else{x.l=+g("el");x.m=parseInt(g("em"))||x.m;if(x.k!="vast"){x.k=g("ek");if(x.k=="huis"){x.iv=Math.max(1,parseInt(g("ei"))||7);delete x.b;x.g=g("eg")=="1"}else{x.iv=0;var ob2=x.b;x.b=+g("eb");if(x.b!=ob2)delete x.dt}}else x.iv=Math.max(1,parseInt(g("ei"))||1)}
   save();scr="start";EID=null;render()}
@@ -685,7 +688,7 @@ document.addEventListener("click",function(e){
  else if(d.aa){var tm=document.getElementById("at").value,nm=document.getElementById("an").value.trim(),dt=document.getElementById("adt").value||ds();if(tm&&nm){S.appts.push({id:"p"+Date.now(),t:tm,n:nm,d:dt});save();render()}}
  else if(d.ad2){S.appts=S.appts.filter(function(a){return a.id!=d.ad2});save();render()}
  else if(d.del!==undefined){S.items.splice(d.del,1);save();render()}
- else if(d.add){var n=document.getElementById("nn").value.trim();if(!n)return;var g=function(i){return document.getElementById(i).value.trim()};S.items.push({id:"n"+Date.now(),n:n,k:g("nk"),l:+g("nl"),m:parseInt(g("nm"))||15,iv:parseInt(g("nv"))||7,g:g("ng")=="1",s:g("ns")||"Begin met één minuut"});save();render()}
+ else if(d.add){var n=document.getElementById("nn").value.trim();if(!n)return;var g=function(i){return document.getElementById(i).value.trim()};S.items.push({id:"n"+Date.now(),n:n,k:g("nk"),l:+g("nl"),m:parseInt(g("nm"))||15,iv:parseInt(g("nv"))||7,g:g("ng")=="1",s:lines(g("ns"))[0]||"Begin met één minuut",ss:lines(g("ns")).length>1?lines(g("ns")):undefined});save();render()}
 });
 document.addEventListener("pointerdown",function(e){
  var h=e.target.closest("[data-dr]");if(!h||h.closest(".bk"))return;e.preventDefault();
