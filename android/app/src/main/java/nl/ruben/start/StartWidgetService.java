@@ -182,8 +182,7 @@ public class StartWidgetService extends RemoteViewsService {
                 v.setTextViewText(R.id.i_time, o.optString("t"));
                 boolean noTime = o.optString("t").length() == 0;
                 boolean hasLabel = o.optString("d").length() > 0;
-                if (noTime && hasLabel) v.setTextViewText(R.id.i_time, " ");
-                v.setViewVisibility(R.id.i_time, (noTime && !hasLabel) ? android.view.View.GONE : android.view.View.VISIBLE);
+                v.setViewVisibility(R.id.i_time, noTime ? android.view.View.GONE : android.view.View.VISIBLE);
                 v.setInt(R.id.i_bar, "setBackgroundColor", o.optInt("a", 0) == 1 ? soft : acc);
                 Intent fill = new Intent();
                 fill.putExtra("act", "open");
