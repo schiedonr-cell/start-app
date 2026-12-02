@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="44dp"
+    android:layout_height="36dp"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingTop="2dp"
-    android:paddingBottom="2dp">
+    android:paddingTop="1dp"
+    android:paddingBottom="1dp">
 
     <TextView
         android:id="@+id/i_date"
@@ -39,8 +39,8 @@
         android:orientation="vertical"
         android:paddingStart="6dp"
         android:paddingEnd="4dp"
-        android:paddingTop="2dp"
-        android:paddingBottom="2dp">
+        android:paddingTop="0dp"
+        android:paddingBottom="0dp">
 
         <TextView
             android:id="@+id/i_title"
@@ -49,7 +49,7 @@
             android:ellipsize="end"
             android:singleLine="true"
             android:textColor="#FFFFFF"
-            android:textSize="16sp" />
+            android:textSize="15sp" />
 
         <TextView
             android:id="@+id/i_time"
@@ -57,7 +57,7 @@
             android:layout_height="wrap_content"
             android:singleLine="true"
             android:textColor="#C3D1CF"
-            android:textSize="14sp" />
+            android:textSize="12sp" />
     </LinearLayout>
 
     <TextView
