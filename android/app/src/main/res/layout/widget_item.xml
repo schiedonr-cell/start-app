@@ -16,7 +16,9 @@
         android:paddingEnd="4dp"
         android:maxLines="2"
         android:textColor="#EAF2F0"
-        android:textSize="12sp" />
+        android:includeFontPadding="false"
+        android:lineSpacingMultiplier="0.85"
+        android:textSize="11sp" />
 
     <TextView
         android:id="@+id/i_bar"
