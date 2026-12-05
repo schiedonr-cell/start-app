@@ -60,9 +60,12 @@ nav button{font-size:15px;padding:12px 2px}
 .bk .hd{font-size:26px;padding:0 8px;position:relative;z-index:4}
 .bk.cp{padding:0 6px 0 10px;align-items:center;font-size:14px;white-space:nowrap}.bk.cp .hd{font-size:18px;padding:0 6px}
 .cp .rz{height:9px}.cp .rz::after{height:3px}.cp .rz.t::after{top:1px}.cp .rz.b::after{bottom:1px}
+.nh{display:flex;align-items:center;margin:0 0 4px}.nh .sp{flex:1}.nh button{background:none;border:0;font-size:26px;color:var(--ink);padding:8px 12px}#ntitle.ntt{font-size:26px;font-weight:700;background:none;border:0;padding:8px 4px;margin:0 0 6px;box-shadow:none;border-radius:0}#ntitle.ntt:focus{outline:none}
+.nbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg);border-top:1px solid var(--ln);display:flex;justify-content:space-around;padding:4px 8px calc(4px + env(safe-area-inset-bottom,0px))}.nbar button{background:none;border:0;font-size:24px;color:var(--ink);padding:10px 16px}
+.npan{position:fixed;left:0;right:0;bottom:58px;z-index:29;background:var(--sf);border-top:1px solid var(--ln);padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px))}
 .tbar{display:flex;gap:8px;overflow-x:auto;margin:10px 0;padding-bottom:4px}
 .tbar button{flex:none;background:var(--sf);border:2px solid var(--ln);border-radius:12px;padding:10px 14px;font-weight:700;color:var(--ink)}
-.ne{min-height:260px;border:2px solid var(--ac);border-radius:16px;padding:14px;background:var(--sf);outline:none;line-height:1.5;word-wrap:break-word}
+.ne{min-height:55vh;margin-bottom:140px;border:0;border-radius:16px;padding:14px;background:var(--sf);outline:none;line-height:1.5;word-wrap:break-word}
 .ne h2{font-size:22px;margin:6px 0}.ne ul,.ne ol{padding-left:26px;margin:6px 0}
 .nck{display:inline-block;padding:4px 0}.ne .done{text-decoration:line-through;opacity:.55}.ne input[type=checkbox]{width:26px;height:26px;padding:0;margin:0 8px 0 0;display:inline-block;vertical-align:middle}
 .fab{position:fixed;right:20px;bottom:calc(86px + env(safe-area-inset-bottom,0px));width:60px;height:60px;border-radius:50%;border:0;background:var(--ac);color:var(--acx);font-size:32px;font-weight:700;z-index:6;box-shadow:0 4px 14px rgba(0,0,0,.35)}
@@ -327,10 +330,16 @@ function notesList(){var fo=S.nfo||"",q=(S.q||"").toLowerCase();
  var gr=[],key=null,cls='nmas'+(S.nview=="1"?' one':'');
  a.forEach(function(n){var k=n.pin?"Vastgezet":new Date(n.ts||0).toLocaleDateString("nl-NL",{month:"long",year:"numeric"});if(k!=key){key=k;gr.push({k:k,l:[]})}gr[gr.length-1].l.push(n)});
  return gr.map(function(g){return'<div class="nhd">'+esc(g.k)+'</div><div class="'+cls+'">'+g.l.map(function(n){return n.kind=="file"?fcard(n):ncard(n)}).join("")+'</div>'}).join("")}
+var NPAL=false,NFMT=false,NMORE=false;
 function noteEd(){var n=nget(NID);if(!n)return"";if(!n.html&&n.t)n.html=esc(n.t).replace(/\n/g,"<br>");
  var o=fol().map(function(f){return'<option'+(n.f==f?" selected":"")+'>'+esc(f)+'</option>'}).join("");
- var tb=[["h","Kop"],["p","Tekst"],["b","Dik"],["i","Cursief"],["u","Onderstreept"],["s","Doorhalen"],["ul","• Lijst"],["ol","1. Lijst"],["ck","☐ Check"],["cw","✓ Afgevinkt wissen"]].map(function(a){return'<button data-fmt="'+a[0]+'" tabindex="-1">'+a[1]+'</button>'}).join("");
- return'<div class="row" style="justify-content:space-between"><button class="sm s" data-ndone="1">← Klaar</button><button class="sm s" data-nxd="1" style="color:#e07a5f">Verwijderen</button></div><label for="ntitle">Titel (optioneel)</label><input id="ntitle" value="'+esc(n.title||"")+'"><div class="row"><div style="flex:1"><label for="nfold">Map</label><select id="nfold">'+o+'</select></div><div><label for="npin">Vastzetten</label><br><input id="npin" type="checkbox" style="width:30px;height:30px"'+(n.pin?" checked":"")+'></div></div><button class="sm s mic" data-mic="ne" style="margin-top:10px">🎤 Inspreken</button><div class="nsw">'+NCOL.map(function(c,i){return'<button data-nc="'+i+'" class="'+((n.c||0)==i?'on':'')+'" style="background:'+(c[0]||'var(--sf)')+'" aria-label="'+c[2]+'"></button>'}).join('')+'</div><div class="tbar">'+tb+'</div><div id="ne" class="ne" contenteditable="true"'+(NCOL[n.c||0][0]?' style="background:'+NCOL[n.c||0][0]+';color:'+NCOL[n.c||0][1]+';border-color:'+NCOL[n.c||0][0]+'"':'')+'>'+(n.html||"")+'</div>'}
+ var tb=[["h","Kop"],["p","Tekst"],["b","Dik"],["i","Cursief"],["u","Onderstreept"],["s","Doorhalen"],["ul","• Lijst"],["ol","1. Lijst"]].map(function(a){return'<button data-fmt="'+a[0]+'" tabindex="-1">'+a[1]+'</button>'}).join("");
+ var c=NCOL[n.c||0],pan="";
+ if(NFMT)pan='<div class="tbar" style="margin:0">'+tb+'</div>';
+ else if(NPAL)pan='<div class="nsw" style="margin:0;overflow-x:auto">'+NCOL.map(function(c,i){return'<button data-nc="'+i+'" class="'+((n.c||0)==i?'on':'')+'" style="background:'+(c[0]||'var(--sf)')+';flex:none" aria-label="'+c[2]+'"></button>'}).join('')+'</div>';
+ else if(NMORE)pan='<label for="nfold" style="margin-top:0">Map</label><select id="nfold">'+o+'</select><div class="row" style="margin-top:10px"><button class="sm s" data-fmt="cw">\u2713 Afgevinkte items wissen</button><button class="sm s" data-nxd="1" style="color:#e07a5f">Verwijderen</button></div>';
+ return'<div class="nh"><button data-ndone="1" aria-label="Terug">\u2190</button><span class="sp"></span><button data-npin="1" aria-label="Vastzetten" style="opacity:'+(n.pin?1:.5)+'">\uD83D\uDCCC</button></div><input id="ntitle" class="ntt" placeholder="Titel" value="'+esc(n.title||"")+'"><div id="ne" class="ne" contenteditable="true"'+(c[0]?' style="background:'+c[0]+';color:'+c[1]+'"':'')+'>'+(n.html||"")+'</div>'
+ +(pan?'<div class="npan">'+pan+'</div>':'')+'<div class="nbar"><button data-fmt="ck" tabindex="-1" aria-label="Checklist">\u2611</button><button data-npal="1" aria-label="Kleur">\uD83C\uDFA8</button><button data-nfmt="1" aria-label="Opmaak" style="font-weight:800">Aa</button><button data-mic="ne" aria-label="Inspreken">\uD83C\uDFA4</button><button data-nmore="1" aria-label="Meer">\u22EE</button></div>'}
 function updNote(){var n=nget(NID),e=document.getElementById("ne"),t=document.getElementById("ntitle");if(!n||!e)return;n.html=e.innerHTML;n.title=t.value;n.ts=Date.now();save()}
 function jget(k){var v=(S.jr||{})[k];if(!v)return null;return typeof v=="string"?{good:v,hard:"",next:"",done:[]}:v}
 function doneNames(){var seen={},a=[];(S.log[ds()]||[]).forEach(function(id){var x=get(id);if(!x)(S.dn||[]).forEach(function(q){if(q.item.id==id)x=q.item});if(x&&!seen[id]){seen[id]=1;a.push(x.n)}});return a}
@@ -627,8 +636,12 @@ document.addEventListener("click",function(e){
  else if(d.nxt){var pv=jget(ds(1));if(!fullOk(tt().length)){}else{S.items.push({id:"t"+Date.now(),n:pv.next,k:"taak",l:0,m:15,iv:0,b:0,s:"Begin met één minuut"});S.ndis=S.ndis||{};S.ndis[ds()]=1;save()}render()}
  else if(d.nxs){S.ndis=S.ndis||{};S.ndis[ds()]=1;save();render()}
  else if(d.nn){var nn0={id:"o"+Date.now(),f:(S.nfo&&S.nfo!="*")?S.nfo:fol()[0],title:"",html:"",pin:false,ts:Date.now()};nts().push(nn0);NID=nn0.id;NCONF=false;scr="note";save();render();setTimeout(function(){var e=document.getElementById("ne");if(e)e.focus()},50)}
- else if(d.nopen){NID=d.nopen;NCONF=false;scr="note";render()}
+ else if(d.nopen){NID=d.nopen;NCONF=false;NPAL=NFMT=NMORE=false;scr="note";render()}
  else if(d.ndone){var n1=nget(NID);if(n1&&!n1.title&&!ntext(n1))S.notes=nts().filter(function(n){return n.id!=NID});save();scr="start";render()}
+ else if(d.npin){var np=nget(NID);if(np){updNote();np.pin=!np.pin;save();render()}}
+ else if(d.npal){updNote();NPAL=!NPAL;NFMT=false;NMORE=false;render()}
+ else if(d.nfmt){updNote();NFMT=!NFMT;NPAL=false;NMORE=false;render()}
+ else if(d.nmore){updNote();NMORE=!NMORE;NPAL=false;NFMT=false;NCONF=false;render()}
  else if(d.nxd){if(!NCONF){NCONF=true;t.textContent="Zeker weten?"}else{S.notes=nts().filter(function(n){return n.id!=NID});save();scr="start";render()}}
  else if(d.nfo!==undefined){S.nfo=d.nfo;S.fed=false;S.q="";NFM="";save();render()}
  else if(d.fmt){var ed=document.getElementById("ne");if(document.activeElement!=ed)ed.focus();var f=d.fmt,X=function(c,v){document.execCommand(c,false,v)};
@@ -664,7 +677,7 @@ document.addEventListener("click",function(e){
  else if(d.fext){var fn2=nget(ATID);if(fn2)fget(ATID).then(function(b){if(!b)return;if(NP&&NP.openFile){var fr=new FileReader();fr.onload=function(){NP.openFile({name:fn2.name,mime:fn2.mime,data:String(fr.result).split(",")[1]}).catch(function(){})};fr.readAsDataURL(b)}else{window.open(URL.createObjectURL(b))}})}
  else if(d.nfa){S.nfaOn=!S.nfaOn;render()}
  else if(d.nvw){S.nview=S.nview=="1"?"2":"1";save();render()}
- else if(d.nc!==undefined){var nn1=nget(NID);if(nn1){nn1.c=+d.nc;nn1.ts=Date.now();save();render()}}
+ else if(d.nc!==undefined){updNote();var nn1=nget(NID);if(nn1){nn1.c=+d.nc;nn1.ts=Date.now();save();render()}}
  else if(d.jw){S.jr=S.jr||{};var jt2=document.getElementById("jt").value.trim();if(jt2)S.jr[ds()]=jt2;else delete S.jr[ds()];save();t.textContent="Opgeslagen"}
  else if(d.hv){S.heavy=S.heavy||{};if(S.heavy[ds()])delete S.heavy[ds()];else{S.heavy[ds()]=1;S.en=0}save();render()}
  else if(d.more){MM=5;begin(d.more);MM=0}
