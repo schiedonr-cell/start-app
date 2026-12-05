@@ -259,7 +259,7 @@ function moveDay(x,dd,m){if(dd<ds()){NOTE="Je kunt een taak niet naar het verled
 var BN=["Vandaag","Deze week","Volgende week","Ooit"],EID=null;
 function taken(){
  var h='<h1>Taken</h1>'+(NOTE?'<p style="color:var(--ac)">'+esc(NOTE)+'</p>':'');
- h+='<div class="card"><label for="tn">Nieuwe taak</label><input id="tn"><label for="tb">Waar zet ik hem</label><select id="tb">'+BN.map(function(n,i){return'<option value="'+i+'"'+(i==3?" selected":"")+'>'+n+'</option>'}).join("")+'</select><button class="btn" data-ta="1">Toevoegen</button></div>';
+ h+='<div class="card"><label for="tn">Nieuwe taak</label><input id="tn"><label for="tb">Waar zet ik hem</label><select id="tb">'+BN.map(function(n,i){return'<option value="'+i+'"'+(i==3?" selected":"")+'>'+n+'</option>'}).join("")+'</select><label for="td">Of kies een dag</label><input id="td" type="date" min="'+ds()+'"><button class="btn" data-ta="1">Toevoegen</button></div>';
  BN.forEach(function(n,b){var ts=S.items.filter(function(x){return x.k=="taak"&&tbkt(x)===b});
   h+='<div data-bk="'+b+'"><h2>'+n+' ('+ts.length+')</h2><div class="card">';
   if(!ts.length)h+='<p class="mut">Leeg</p>';
@@ -272,7 +272,7 @@ function edit(){var x=get(EID);if(!x)return"";
  var h='<h1>Bewerken</h1>'+f("en","Naam",x.n);
  if(x.mm)h+=f("es","Eerste stap",x.s||"")+f("m0","Minuten bij lage energie",x.mm[0],"number")+f("m1","Minuten bij normale energie",x.mm[1],"number")+f("m2","Minuten bij hoge energie",x.mm[2],"number")+f("v0","Tekst lage energie",x.v[0])+f("v1","Tekst normale energie",x.v[1])+f("v2","Tekst hoge energie",x.v[2]);
  else{h+='<label for="el">Grootte</label><select id="el">'+["Kleine klus","Middelgrote klus","Grote klus"].map(function(n,i){return'<option value="'+i+'"'+(x.l==i?" selected":"")+'>'+n+'</option>'}).join("")+'</select>'+f("em","Minuten (ongeveer)",x.m,"number");
-  if(x.k=="taak")h+='<label for="eb">Vak</label><select id="eb">'+BN.map(function(n,i){return'<option value="'+i+'"'+(x.b===i?" selected":"")+'>'+n+'</option>'}).join("")+'</select>';
+  if(x.k=="taak")h+='<label for="eb">Vak</label><select id="eb">'+BN.map(function(n,i){return'<option value="'+i+'"'+(x.b===i?" selected":"")+'>'+n+'</option>'}).join("")+'</select><label for="ed">Of kies een dag</label><input id="ed" type="date" min="'+ds()+'" value="'+(x.dt||"")+'">';
   else h+='<label>Komt terug na</label>'+ivSel("ei",x.iv);
   if(x.k=="huis")h+='<label for="eg">Hele dag vullen?</label><select id="eg"><option value="0">Nee</option><option value="1"'+(big(x)?" selected":"")+'>Ja, alleen deze klus die dag</option></select>'}
  return h+'<button class="btn" data-es="1">Opslaan</button><button class="btn s" data-back2="1" style="margin-top:8px">Annuleren</button>'}
@@ -682,7 +682,7 @@ document.addEventListener("click",function(e){
  else if(d.post||d.skp){if(d.post){S.fb=S.fb||[];S.fb.push({id:cur.id,a:PRE,b:+d.post,d:ds()})}cur=null;scr="after";save();render()}
  else if(d.pl){var pf=(S.pref||{})[d.pl];place(d.pl,pf!==undefined?pf:DEFT[+d.pp]);render()}
  else if(d.sw){swapEx(d.sw);render()}
- else if(d.ta){var tn=document.getElementById("tn").value.trim();if(!tn)return;var tb=+document.getElementById("tb").value;if(tb==0&&!fullOk(tt().length)){}else{S.items.push({id:"t"+Date.now(),n:tn,k:"taak",l:0,m:15,iv:0,b:tb,s:"Begin met één minuut"});save()}render()}
+ else if(d.ta){var tn=document.getElementById("tn").value.trim();if(!tn)return;var tb=+document.getElementById("tb").value,td=document.getElementById("td").value,nt={id:"t"+Date.now(),n:tn,k:"taak",l:0,m:15,iv:0,b:tb,s:"Begin met één minuut"};if(td&&td>=ds()){nt.dt=td;nt.b=td==ds()?0:(td<=dstr(addDays(mon(0),6))?1:2);if(!fullOk(S.items.filter(function(q){return q.k=="taak"&&tdate(q)==td}).length)){render();return}S.items.push(nt);save()}else if(tb==0&&!fullOk(tt().length)){}else{S.items.push(nt);save()}render()}
  else if(d.mv){var mx=get(d.mv),nb=mx.b+ +d.dir;if(nb==0&&!fullOk(tt().length)){}else{mx.b=nb;save()}render()}
  else if(d.tdone){cur=get(d.tdone);TOT=mins(cur)*60;left=0;record(true)}
  else if(d.tdel){S.items=S.items.filter(function(x){return x.id!=d.tdel});save();render()}
@@ -690,7 +690,7 @@ document.addEventListener("click",function(e){
  else if(d.back2){scr="start";EID=null;render()}
  else if(d.es){var x=get(EID),g=function(i){var e=document.getElementById(i);return e?e.value.trim():""};x.n=g("en")||x.n;var ls=lines(g("es"));if(ls.length){x.s=ls[0];if(ls.length>1)x.ss=ls;else delete x.ss}
   if(x.mm){for(var i=0;i<3;i++){x.mm[i]=parseInt(g("m"+i))||x.mm[i];x.v[i]=g("v"+i)||x.v[i]}}
-  else{x.l=+g("el");x.m=parseInt(g("em"))||x.m;if(x.k!="vast"){if(x.k=="huis"){x.iv=ivGet("ei")||7;delete x.b;x.g=g("eg")=="1"}else{x.iv=0;var ob2=x.b;if(g("eb")!=="")x.b=+g("eb");if(x.b!=ob2)delete x.dt}}else x.iv=Math.max(1,parseInt(g("ei"))||1)}
+  else{x.l=+g("el");x.m=parseInt(g("em"))||x.m;if(x.k!="vast"){if(x.k=="huis"){x.iv=ivGet("ei")||7;delete x.b;x.g=g("eg")=="1"}else{x.iv=0;var ob2=x.b;if(g("eb")!=="")x.b=+g("eb");if(x.b!=ob2)delete x.dt;var edv=g("ed");if(edv&&edv>=ds()){x.dt=edv;x.b=edv==ds()?0:(edv<=dstr(addDays(mon(0),6))?1:2)}else if(!edv&&x.dt)delete x.dt}}else x.iv=Math.max(1,parseInt(g("ei"))||1)}
   save();scr="start";EID=null;render()}
  else if(d.bd){S.body=S.body||{};S.body[ds()]=+d.bd;save();render()}
  else if(d.fin)record(true);
