@@ -60,7 +60,7 @@ nav button{font-size:15px;padding:12px 2px}
 .bk .hd{font-size:26px;padding:0 8px;position:relative;z-index:4}
 .bk.cp{padding:0 6px 0 10px;align-items:center;font-size:14px;white-space:nowrap}.bk.cp .hd{font-size:18px;padding:0 6px}
 .cp .rz{height:9px}.cp .rz::after{height:3px}.cp .rz.t::after{top:1px}.cp .rz.b::after{bottom:1px}
-.ne .cdh{opacity:.65;font-size:14px;font-weight:700;margin:14px 0 6px;user-select:none}.wg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.wdc{background:var(--sf);border:1px solid var(--ln);border-radius:16px;overflow-y:auto;overflow-x:hidden;height:max(130px,calc((100vh - 270px)/4));height:max(130px,calc((100dvh - 270px)/4));overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.wdc.td{border-color:var(--ac)}
+.ne .cdh{opacity:.65;font-size:14px;font-weight:700;margin:14px 0 6px;user-select:none}.wg.one{grid-template-columns:1fr}.wg.one .wdc{height:auto;min-height:0}.wg.one .wdc.td{border-color:var(--ln)}.wg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.wdc{background:var(--sf);border:1px solid var(--ln);border-radius:16px;overflow-y:auto;overflow-x:hidden;height:max(130px,calc((100vh - 270px)/4));height:max(130px,calc((100dvh - 270px)/4));overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.wdc.td{border-color:var(--ac)}
 .wdh{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:4px;white-space:nowrap;padding:8px 8px;background:rgba(127,127,127,.16);font-size:13px}.wdh span{font-size:12px;opacity:.85}.wdh .tdp{background:var(--ac);color:var(--acx);border-radius:999px;padding:1px 9px;font-weight:700;opacity:1}
 .wr{display:flex;align-items:flex-start;gap:6px;padding:4px 7px;font-size:14px}.wtc{flex:1;min-width:0;display:flex;flex-direction:row;align-items:flex-start;gap:4px}.wtc .wtt{flex:1;min-width:0}.wtc .wtm{flex:none;line-height:1.3;padding-top:3px}.wr span.wtt{flex:1;min-width:0;overflow-wrap:break-word;font-size:13px;padding:2px 0;line-height:1.25}.wcb.nb{border:0;opacity:0}
 .zl{padding:4px 0 150px}.zr{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;margin:2px 0}.zr.f{outline:2px solid var(--ac);outline-offset:-2px}.zr.dn .zi{text-decoration:line-through;opacity:.55}
@@ -397,10 +397,12 @@ function ivTxt(n){return n==1?"elke dag":n%30==0?(n==30?"elke maand":"elke "+n/3
 function ivSel(id,n){var u=n&&n%30==0?30:n&&n%7==0?7:1,v=n?n/u:"";return'<div class="row" style="flex-wrap:nowrap"><input id="'+id+'" type="number" value="'+v+'" style="margin:0"><select id="'+id+'u" style="margin:0"><option value="1"'+(u==1?" selected":"")+'>dagen</option><option value="7"'+(u==7?" selected":"")+'>weken</option><option value="30"'+(u==30?" selected":"")+'>maanden</option></select></div>'}
 function ivGet(id){var v=parseInt(document.getElementById(id).value),u=+document.getElementById(id+"u").value;return v>0?v*u:0}
 function unstack(){try{var k=ds(),sc=(S.sched||{})[k];if(!sc)return;var du=(S.dur||{})[k]||{},lg=S.log[k]||[],q=function(v){return Math.ceil(v/15)*15},ids=Object.keys(sc).filter(function(id){return get(id)&&lg.indexOf(id)<0&&since(id)>0}),ch=false,b=[];ids.sort(function(a,c){return sc[a]-sc[c]});ids.forEach(function(id){var d=q(du[id]||mins(get(id))),t=sc[id],hit=function(t){return b.some(function(r){return t<r[1]&&t+d>r[0]})};if(hit(t)){var t2=q(t);while(hit(t2)&&t2<=1290)t2+=15;if(t2<=1290&&!hit(t2)){sc[id]=t2;t=t2;ch=true}}b.push([t,t+d])});if(ch)save()}catch(e){}}
-function dag(){
+function dag(){unstack();var td=ds(),dt=new Date().toLocaleDateString("nl-NL",{weekday:"long",day:"numeric",month:"long"});ZALL=true;var L=weekGrid([new Date()],td,{});ZALL=false;var jj=jget(td);
+ return'<div><h1>Vandaag</h1><p class="mut">'+dt+'</p></div><p class="mut" style="margin:0">Tik op de dag om iets toe te voegen.</p>'+L+'<button class="btn" data-nu="1" style="margin-top:10px">'+ic("focus",20)+' Wat nu?</button><button class="btn s" data-cl="1" style="margin-top:8px">'+(jj?'Dag afsluiten aanpassen':'Dag afsluiten')+'</button><details class="card" style="margin-top:12px"><summary><b>Meer</b> <span class="mut">(tijdlijn, focus, zware dag, afspraken)</span></summary>'+dagOld()+'</details>'}
+function dagOld(){
  unstack();
  var dt=new Date().toLocaleDateString("nl-NL",{weekday:"long",day:"numeric",month:"long"});
- var h='<div><h1>Vandaag</h1><p class="mut">'+dt+'</p></div><div>'+chips()+'</div>'+bodyCard()+tempoCard()+nextCard();
+ var h='<div>'+chips()+'</div>'+bodyCard()+tempoCard()+nextCard();
  var s=sch(),items=[];
  S.items.filter(function(x){return x.k=="routine"||x.k=="vast"}).forEach(function(x){items.push({x:x,p:x.p})});
  if(!HV()){ex().forEach(function(e){items.push({x:get(e.id),p:e.p})});tt().forEach(function(x){items.push({x:x,p:1})})}
@@ -531,7 +533,7 @@ function nudgeItems(days){var out=[],ns=S.nudge;if(!ns||!ns.on)return out;var no
 function hsh(s){var h=7;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h)}
 function nativeSync(force){if(!NP)return;
  var days=[],W={},sig="",i;for(i=0;i<7;i++){var kd=dstr(addDays(new Date(),i));days.push(kd);W[kd]=calWant(kd);sig+=kd+JSON.stringify(W[kd].map(function(w){return[w.id,w.m,w.d]}))}
- var wi=[];days.forEach(function(k){var L=W[k].map(function(w){return{m:w.m,n:w.n,t:"",a:0,id:w.id,ic:(function(x){return x&&x.k=="taak"?"check":x&&x.k=="routine"?"sync":"home"})(get(w.id))}});S.appts.filter(function(a){return a.d==k}).forEach(function(a){L.push({m:tmin(a.t),n:a.n,t:hm(tmin(a.t))+" – "+hm(tmin(a.t)+60),a:1})});L.sort(function(a,b){return a.m-b.m});L.forEach(function(q){var o={s:evMs(k,q.m),n:q.n,t:q.t,a:q.a,ic:q.ic||"cal"};if(q.id){o.id=q.id;o.k=k}wi.push(o)})});
+ var wi=[];days.forEach(function(k){var L=W[k].map(function(w){return{m:w.m,n:w.n,t:"",a:0,id:w.id,ic:(function(x){return x&&x.k=="taak"?"check":x&&x.k=="routine"?"sync":"home"})(get(w.id))}});S.appts.filter(function(a){return a.d==k}).forEach(function(a){L.push({m:tmin(a.t),n:a.n,t:hm(tmin(a.t))+" – "+hm(tmin(a.t)+60),a:1})});(S.wk||[]).forEach(function(w){if((w.n||"").trim()&&zOn(w,k)&&!(S.wl||{})[w.id+"|"+k])L.push({m:w.tm?tmin(w.tm):540,n:(w.em?w.em+" ":"")+w.n,t:"",a:0,id:w.id,ic:"check"})});L.sort(function(a,b){return a.m-b.m});L.forEach(function(q){var o={s:evMs(k,q.m),n:q.n,t:q.t,a:q.a,ic:q.ic||"cal"};if(q.id){o.id=q.id;o.k=k}wi.push(o)})});
  var nz=nudgeItems(days);sig+=JSON.stringify(wi)+JSON.stringify(S.wstyle||{})+JSON.stringify(S.nudge||{})+JSON.stringify(nz)+JSON.stringify(S.wk||[])+JSON.stringify(S.wl||{})+"|"+!!S.calsync+"|"+!!S.remind+"|"+(S.remmin==null?5:S.remmin);
  if(!force&&sig===NSIG)return;if(NB){NQ=true;return}
  NB=true;NSIG=sig;var jobs=[];
@@ -544,7 +546,7 @@ function nativeSync(force){if(!NP)return;
 function wsv(){var w=S.wstyle||{};return{bg:w.bg||"#0b0b0b",al:w.al==null?55:w.al,tx:w.tx||"#e6d3a8",ac:w.ac||"#d9b26a"}}
 function wsArgs(){var w=wsv();return{bg:w.bg,text:w.tx,acc:w.ac,alpha:+w.al}}
 var WST2=null;function wsSoon(){if(!NP)return;clearTimeout(WST2);WST2=setTimeout(function(){NP.setWidgetStyle(wsArgs()).catch(function(){})},300)}
-function applyDone(list){if(!list||!list.length)return;list.forEach(function(q){var x=get(q.id);if(!x)return;var k=q.k;S.log[k]=S.log[k]||[];if(S.log[k].indexOf(x.id)<0)S.log[k].push(x.id);S.mn=S.mn||{};S.mn[k]=(S.mn[k]||0)+mins(x);if(x.k=="taak"){S.dn=S.dn||[];S.dn.unshift({item:x,d:k});S.dn=S.dn.slice(0,8);S.items=S.items.filter(function(z){return z.id!=x.id})}});save();NSIG="";render()}
+function applyDone(list){if(!list||!list.length)return;list.forEach(function(q){var wz=zget(q.id);if(wz){S.wl=S.wl||{};S.wl[q.id+"|"+q.k]=1;return}var x=get(q.id);if(!x)return;var k=q.k;S.log[k]=S.log[k]||[];if(S.log[k].indexOf(x.id)<0)S.log[k].push(x.id);S.mn=S.mn||{};S.mn[k]=(S.mn[k]||0)+mins(x);if(x.k=="taak"){S.dn=S.dn||[];S.dn.unshift({item:x,d:k});S.dn=S.dn.slice(0,8);S.items=S.items.filter(function(z){return z.id!=x.id})}});save();NSIG="";render()}
 function checkDone(){if(!NP)return;NP.takeDone().then(function(r){applyDone(r&&r.items)}).catch(function(){})}
 function CMSG0(){NMSG="Bezig met synchroniseren…"}
 function goTarget(t){if(!t)return;t=String(t).toLowerCase();var M={dag:"dag",week:"week",taken:"taken",inbox:"inbox",notities:"notes",dagboek:"jr",huis:"huis",routines:"routines",afsluiten:"dag",focus:"dag",rust:"dag"},m=M[t];if(!m)return;
@@ -621,7 +623,7 @@ document.addEventListener("change",function(e){var t=e.target,f=zget(WF);if(!f||
  else if(t.id=="zev"&&f.rp){f.rp.v=t.value;save()}
  else if(t.dataset&&t.dataset.zcc!==undefined){if(WP=="col")f.c=t.value;else f.bg=t.value;save();zRe(false)}});
 document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("button");
- if(!t){var c=e.target.closest&&e.target.closest(".wdc");if(c&&scr=="start"&&tab=="week"&&!e.target.closest("input,select,a")){zOpen(c.dataset.day)}return}
+ if(!t){var c=e.target.closest&&e.target.closest(".wdc");if(c&&scr=="start"&&(tab=="week"||tab=="dag")&&!e.target.closest("input,select,a")){zOpen(c.dataset.day)}return}
  var d=t.dataset,f=zget(WF);
  if(d.zc!==undefined){var q=d.zc.split("|");S.wl=S.wl||{};var key=q[0]+"|"+q[1];if(S.wl[key])delete S.wl[key];else S.wl[key]=1;save();if(scr=="wkday")zRe(false);else render();return}
  if(scr!="wkday")return;
@@ -641,7 +643,8 @@ document.addEventListener("click",function(e){var t=e.target.closest&&e.target.c
  else if(d.zrd!==undefined){f.rm.splice(+d.zrd,1);save();zRe(false)}
 });
 function zRem(days,its){var now=Date.now(),mult={m:60000,h:3600000,d:86400000,w:604800000};(S.wk||[]).forEach(function(w){if(!w.rm||!w.rm.length||!(w.n||"").trim())return;days.forEach(function(k){if(!zOn(w,k)||(S.wl||{})[w.id+"|"+k])return;var base=evMs(k,w.tm?tmin(w.tm):540);w.rm.forEach(function(q,i){var at=base-q.n*mult[q.u];if(at>now){var o={id:hsh(k+w.id+i),title:(w.em?w.em+" ":"")+w.n,text:w.tm?"Om "+w.tm:"Vandaag",at:at};if(q.t=="a")o.type="timer";its.push(o)}})})})}
-function weekGrid(days,td,FP){var h='<div class="wg">';
+var ZALL=false;
+function weekGrid(days,td,FP){var h='<div class="wg'+(ZALL?' one':'')+'">';
  days.forEach(function(d){var k=dstr(d),sc=(S.sched||{})[k]||{},lg=S.log[k]||[],rows=[],seen={};
   var add=function(r){if(r.x){if(seen[r.x.id])return;seen[r.x.id]=1}rows.push(r)};
   appsOn(k).forEach(function(a){add({o:tmin(a.t),ev:a})});
@@ -649,6 +652,7 @@ function weekGrid(days,td,FP){var h='<div class="wg">';
   (S.plan[k]||[]).forEach(function(e){var x=get(e.id);if(x&&x.k=="huis"&&lg.indexOf(x.id)<0)add({o:sc[x.id]!==undefined?sc[x.id]:6000,x:x,tm:sc[x.id],dh:k>=td?x.id+"|"+k:""})});
   var wcap=k==td?0:Math.max(0,3-(S.plan[k]||[]).length),wcn=0;if(k>=td)S.items.forEach(function(x){if(x.k!="huis"||wcn>=wcap||FP[x.id]||lg.indexOf(x.id)>-1||sc[x.id]!==undefined||(S.plan[k]||[]).some(function(e){return e.id==x.id}))return;if(dueOn(x,k)){wcn++;add({o:7000,x:x,proj:1,dh:x.id+"|"})}});
   (S.wk||[]).forEach(function(w){if(!(w.n||"").trim()||!zOn(w,k))return;var dn=(S.wl||{})[w.id+"|"+k];add({o:(w.tm?tmin(w.tm):4000)+(dn?20000:0),w:w,wdn:dn})});
+  if(ZALL&&k==td){S.items.forEach(function(x){if((x.k=="routine"||x.k=="vast")&&since(x.id)>0)add({o:sc[x.id]!==undefined?sc[x.id]:8000,x:x,tm:sc[x.id]})});if(!HV())tt().forEach(function(x){add({o:sc[x.id]!==undefined?sc[x.id]:5000,x:x,tm:sc[x.id],dt:1})})}
   if(k<=td)lg.forEach(function(id){var x=get(id);if(x&&x.k!="taak")add({o:9000,x:x,dn:1})});
   rows.sort(function(a,b){return a.o-b.o});
   var isT=k==td,hd='<div class="wdh"><b>'+d.toLocaleDateString("nl-NL",{weekday:"long"})+'</b><span'+(isT?' class="tdp"':'')+'>'+d.getDate()+' '+d.toLocaleDateString("nl-NL",{month:"short"}).replace(".","")+'</span></div>';
@@ -656,7 +660,7 @@ function weekGrid(days,td,FP){var h='<div class="wg">';
    if(r.ev)return'<div class="wr"><span class="wcb ev">'+emo({n:r.ev.n,k:"ev"})+'</span><div class="wtc"><span class="wtt">'+esc(r.ev.n)+'</span><span class="wtm">'+esc(r.ev.t)+(r.ev.dur?' – '+hm(tmin(r.ev.t)+r.ev.dur):'')+'</span></div></div>';
    if(r.w){var w=r.w,od=!r.wdn&&k<td;return'<div class="wr'+(r.wdn?' dn':'')+'"'+(w.bg?' style="background:'+w.bg+';border-radius:8px;margin:1px 4px;padding:3px 4px"':'')+'>'+(w.nc?'<span class="wcb nb"></span>':'<button class="wcb'+(r.wdn?' on':'')+'" data-zc="'+w.id+'|'+k+'" aria-label="Afvinken">'+(r.wdn?'\u2713':'')+'</button>')+'<div class="wtc"><span class="wtt" style="'+zSty(w,od)+'">'+(w.em?w.em+' ':'')+esc(w.n)+(w.rp?' \uD83D\uDD01':'')+'</span>'+(w.tm?'<span class="wtm">'+w.tm+'</span>':'')+'</div></div>'}
    var x=r.x,cb=r.dn?(isT?'<button class="wcb on" data-un="'+x.id+'" aria-label="Toch niet gedaan">✓</button>':'<span class="wcb on">✓</span>'):((r.dt||isT&&!r.proj)?'<button class="wcb" data-ck="'+x.id+'" aria-label="Klaar"></button>':'<span class="wcb off"></span>'),
-   hdl=r.dt?'<button class="hd" data-dt="'+x.id+'" aria-label="Sleep naar een andere dag">⠿</button>':(r.dh?'<button class="hd" data-dh="'+r.dh+'" aria-label="Sleep naar een andere dag">⠿</button>':'');
+   hdl=ZALL?'':r.dt?'<button class="hd" data-dt="'+x.id+'" aria-label="Sleep naar een andere dag">⠿</button>':(r.dh?'<button class="hd" data-dh="'+r.dh+'" aria-label="Sleep naar een andere dag">⠿</button>':'');
    return'<div class="wr'+(r.dn?' dn':'')+(r.proj?' pj':'')+'">'+cb+'<div class="wtc"><button class="wtt" data-ed="'+x.id+'">'+emo(x)+' '+esc(x.n)+'</button>'+(r.tm!==undefined?'<span class="wtm">'+hm(r.tm)+'</span>':'')+'</div>'+hdl+'</div>'}).join("")+'</div>'});
  return h+'</div>'}
 function weekView(){
