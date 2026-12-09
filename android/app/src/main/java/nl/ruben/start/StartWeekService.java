@@ -51,7 +51,7 @@ public class StartWeekService extends RemoteViewsService {
                 v.setTextColor(R.id.c_day, text);
                 v.setTextColor(R.id.c_date, today ? 0xFF111111 : soft);
                 v.setInt(R.id.c_date, "setBackgroundColor", today ? acc : 0x00000000);
-                v.setInt(R.id.c_root, "setBackgroundResource", today ? R.drawable.widget_cell_bg_today : R.drawable.widget_cell_bg);
+                v.setInt(R.id.c_bar, "setBackgroundColor", today ? acc : soft);
                 JSONArray r = d.optJSONArray("r");
                 int n = r == null ? 0 : r.length();
                 int show = n > 6 ? 5 : n;
@@ -59,10 +59,11 @@ public class StartWeekService extends RemoteViewsService {
                     if (i < show) {
                         JSONObject o = r.getJSONObject(i);
                         String t = o.optString("t");
-                        v.setTextViewText(LINES[i], (t.length() > 0 ? t + "  " : "") + o.optString("n"));
-                        int col = text;
-                        try { String cc = o.optString("c"); if (cc.length() > 0) col = android.graphics.Color.parseColor(cc); } catch (Exception e) { }
-                        v.setTextColor(LINES[i], col);
+                        String nm = o.optString("n");
+                        android.text.SpannableString sp2 = new android.text.SpannableString((t.length() > 0 ? t + "  " : "") + nm);
+                        if (t.length() > 0) sp2.setSpan(new android.text.style.ForegroundColorSpan(soft), 0, t.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                        v.setTextViewText(LINES[i], sp2);
+                        v.setTextColor(LINES[i], text);
                         v.setViewVisibility(LINES[i], android.view.View.VISIBLE);
                     } else if (i == 5 && n > 6) {
                         v.setTextViewText(LINES[i], "+ " + (n - 5) + " meer");
