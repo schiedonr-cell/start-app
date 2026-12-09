@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="146dp"
+    android:layout_height="112dp"
     android:paddingTop="4dp"
     android:paddingBottom="4dp"
     android:paddingStart="6dp"
@@ -32,8 +32,8 @@
             android:orientation="horizontal"
             android:paddingStart="8dp"
             android:paddingEnd="6dp"
-            android:paddingTop="5dp"
-            android:paddingBottom="3dp">
+            android:paddingTop="3dp"
+            android:paddingBottom="1dp">
 
             <TextView
                 android:id="@+id/c_day"
@@ -62,8 +62,8 @@
             android:ellipsize="end"
             android:singleLine="true"
             android:textColor="#EAF2F0"
-            android:textSize="14sp"
-            android:paddingTop="3dp"
+            android:textSize="13sp"
+            android:paddingTop="1dp"
             android:paddingStart="8dp"
             android:paddingEnd="6dp" />
 
@@ -74,8 +74,8 @@
             android:ellipsize="end"
             android:singleLine="true"
             android:textColor="#EAF2F0"
-            android:textSize="14sp"
-            android:paddingTop="3dp"
+            android:textSize="13sp"
+            android:paddingTop="1dp"
             android:paddingStart="8dp"
             android:paddingEnd="6dp" />
 
@@ -86,8 +86,8 @@
             android:ellipsize="end"
             android:singleLine="true"
             android:textColor="#EAF2F0"
-            android:textSize="14sp"
-            android:paddingTop="3dp"
+            android:textSize="13sp"
+            android:paddingTop="1dp"
             android:paddingStart="8dp"
             android:paddingEnd="6dp" />
 
@@ -98,8 +98,8 @@
             android:ellipsize="end"
             android:singleLine="true"
             android:textColor="#EAF2F0"
-            android:textSize="14sp"
-            android:paddingTop="3dp"
+            android:textSize="13sp"
+            android:paddingTop="1dp"
             android:paddingStart="8dp"
             android:paddingEnd="6dp" />
 
@@ -110,8 +110,8 @@
             android:ellipsize="end"
             android:singleLine="true"
             android:textColor="#EAF2F0"
-            android:textSize="14sp"
-            android:paddingTop="3dp"
+            android:textSize="13sp"
+            android:paddingTop="1dp"
             android:paddingStart="8dp"
             android:paddingEnd="6dp" />
 
@@ -122,8 +122,8 @@
             android:ellipsize="end"
             android:singleLine="true"
             android:textColor="#EAF2F0"
-            android:textSize="14sp"
-            android:paddingTop="3dp"
+            android:textSize="13sp"
+            android:paddingTop="1dp"
             android:paddingStart="8dp"
             android:paddingEnd="6dp" />
     </LinearLayout>

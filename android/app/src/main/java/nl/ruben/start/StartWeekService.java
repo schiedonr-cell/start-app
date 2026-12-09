@@ -54,19 +54,21 @@ public class StartWeekService extends RemoteViewsService {
                 v.setInt(R.id.c_bar, "setBackgroundColor", today ? acc : soft);
                 JSONArray r = d.optJSONArray("r");
                 int n = r == null ? 0 : r.length();
-                int show = n > 6 ? 5 : n;
+                int show = n > 4 ? 3 : n;
                 for (int i = 0; i < 6; i++) {
+                    if (i > 3) { v.setViewVisibility(LINES[i], android.view.View.GONE); continue; }
                     if (i < show) {
                         JSONObject o = r.getJSONObject(i);
                         String t = o.optString("t");
                         String nm = o.optString("n");
-                        android.text.SpannableString sp2 = new android.text.SpannableString((t.length() > 0 ? t + "  " : "") + nm);
+                        android.text.SpannableString sp2 = new android.text.SpannableString((t.length() > 0 ? t + " " : "") + nm);
                         if (t.length() > 0) sp2.setSpan(new android.text.style.ForegroundColorSpan(soft), 0, t.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                        if (t.length() > 0) sp2.setSpan(new android.text.style.RelativeSizeSpan(0.85f), 0, t.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                         v.setTextViewText(LINES[i], sp2);
                         v.setTextColor(LINES[i], text);
                         v.setViewVisibility(LINES[i], android.view.View.VISIBLE);
-                    } else if (i == 5 && n > 6) {
-                        v.setTextViewText(LINES[i], "+ " + (n - 5) + " meer");
+                    } else if (i == 3 && n > 4) {
+                        v.setTextViewText(LINES[i], "+ " + (n - 3) + " meer");
                         v.setTextColor(LINES[i], soft);
                         v.setViewVisibility(LINES[i], android.view.View.VISIBLE);
                     } else {
