@@ -397,8 +397,9 @@ function ivTxt(n){return n==1?"elke dag":n%30==0?(n==30?"elke maand":"elke "+n/3
 function ivSel(id,n){var u=n&&n%30==0?30:n&&n%7==0?7:1,v=n?n/u:"";return'<div class="row" style="flex-wrap:nowrap"><input id="'+id+'" type="number" value="'+v+'" style="margin:0"><select id="'+id+'u" style="margin:0"><option value="1"'+(u==1?" selected":"")+'>dagen</option><option value="7"'+(u==7?" selected":"")+'>weken</option><option value="30"'+(u==30?" selected":"")+'>maanden</option></select></div>'}
 function ivGet(id){var v=parseInt(document.getElementById(id).value),u=+document.getElementById(id+"u").value;return v>0?v*u:0}
 function unstack(){try{var k=ds(),sc=(S.sched||{})[k];if(!sc)return;var du=(S.dur||{})[k]||{},lg=S.log[k]||[],q=function(v){return Math.ceil(v/15)*15},ids=Object.keys(sc).filter(function(id){return get(id)&&lg.indexOf(id)<0&&since(id)>0}),ch=false,b=[];ids.sort(function(a,c){return sc[a]-sc[c]});ids.forEach(function(id){var d=q(du[id]||mins(get(id))),t=sc[id],hit=function(t){return b.some(function(r){return t<r[1]&&t+d>r[0]})};if(hit(t)){var t2=q(t);while(hit(t2)&&t2<=1290)t2+=15;if(t2<=1290&&!hit(t2)){sc[id]=t2;t=t2;ch=true}}b.push([t,t+d])});if(ch)save()}catch(e){}}
-function dag(){unstack();var td=ds(),dt=new Date().toLocaleDateString("nl-NL",{weekday:"long",day:"numeric",month:"long"});ZALL=true;var L=weekGrid([new Date()],td,{});ZALL=false;var jj=jget(td);
- return'<div><h1>Vandaag</h1><p class="mut">'+dt+'</p></div><p class="mut" style="margin:0">Tik op de dag om iets toe te voegen.</p>'+L+'<button class="btn" data-nu="1" style="margin-top:10px">'+ic("focus",20)+' Wat nu?</button><button class="btn s" data-cl="1" style="margin-top:8px">'+(jj?'Dag afsluiten aanpassen':'Dag afsluiten')+'</button><details class="card" style="margin-top:12px"><summary><b>Meer</b> <span class="mut">(tijdlijn, focus, zware dag, afspraken)</span></summary>'+dagOld()+'</details>'}
+function dag(){unstack();var td=ds(),dt=new Date().toLocaleDateString("nl-NL",{weekday:"long",day:"numeric",month:"long"});var pl=S.dv=="pl",tg='<div class="row" style="margin:6px 0 0"><button class="sm'+(pl?' s':'')+'" data-dv="l">Lijst</button><button class="sm'+(pl?'':' s')+'" data-dv="pl">Dagplanning</button></div>';if(pl)return'<div><h1>Vandaag</h1><p class="mut">'+dt+'</p></div>'+tg+dagOld();
+ ZALL=true;var L=weekGrid([new Date()],td,{});ZALL=false;var jj=jget(td);
+ return'<div><h1>Vandaag</h1><p class="mut">'+dt+'</p></div>'+tg+''+L+'<button class="btn" data-nu="1" style="margin-top:10px">'+ic("focus",20)+' Wat nu?</button><button class="btn s" data-cl="1" style="margin-top:8px">'+(jj?'Dag afsluiten aanpassen':'Dag afsluiten')+'</button><details class="card" style="margin-top:12px"><summary><b>Meer</b> <span class="mut">(tijdlijn, focus, zware dag, afspraken)</span></summary>'+dagOld()+'</details>'}
 function dagOld(){
  unstack();
  var dt=new Date().toLocaleDateString("nl-NL",{weekday:"long",day:"numeric",month:"long"});
@@ -626,6 +627,7 @@ document.addEventListener("click",function(e){var t=e.target.closest&&e.target.c
  if(!t){var c=e.target.closest&&e.target.closest(".wdc");if(c&&scr=="start"&&(tab=="week"||tab=="dag")&&!e.target.closest("input,select,a")){zOpen(c.dataset.day)}return}
  var d=t.dataset,f=zget(WF);
  if(d.zc!==undefined){var q=d.zc.split("|");S.wl=S.wl||{};var key=q[0]+"|"+q[1];if(S.wl[key])delete S.wl[key];else S.wl[key]=1;save();if(scr=="wkday")zRe(false);else render();return}
+ if(d.dv!==undefined){S.dv=d.dv=='pl'?'pl':'';save();render();return}
  if(scr!="wkday")return;
  if(d.zx!==undefined)zClose();
  else if(d.zdel){S.wk=S.wk.filter(function(w){return w.id!=d.zdel});var a=S.wk.filter(function(q){return zOn(q,WD)});if(a.length)WF=a[a.length-1].id;else WF=zNew(WD).id;save();zRe(true)}
