@@ -79,6 +79,15 @@ public class StartNativePlugin extends Plugin {
     }
 
     @PluginMethod
+    public void setWeekWidget(PluginCall call) {
+        String json = call.getString("json");
+        SharedPreferences sp = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        sp.edit().putString("widget_week", json == null ? "[]" : json).apply();
+        StartWeekWidget.updateAll(getContext());
+        call.resolve();
+    }
+
+    @PluginMethod
     public void setWidgetStyle(PluginCall call) {
         SharedPreferences sp = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         SharedPreferences.Editor ed = sp.edit();
@@ -92,6 +101,7 @@ public class StartNativePlugin extends Plugin {
         if (al != null) ed.putInt("w_alpha", al);
         ed.apply();
         StartWidget.updateAll(getContext());
+        StartWeekWidget.updateAll(getContext());
         call.resolve();
     }
 
@@ -153,6 +163,7 @@ public class StartNativePlugin extends Plugin {
     @PluginMethod
     public void refreshWidget(PluginCall call) {
         StartWidget.updateAll(getContext());
+        StartWeekWidget.updateAll(getContext());
         call.resolve();
     }
 

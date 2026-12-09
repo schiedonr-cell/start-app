@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="132dp"
+    android:padding="4dp">
+
+    <LinearLayout
+        android:id="@+id/c_root"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:background="@drawable/widget_cell_bg"
+        android:paddingBottom="4dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="8dp"
+            android:paddingEnd="6dp"
+            android:paddingTop="5dp"
+            android:paddingBottom="3dp">
+
+            <TextView
+                android:id="@+id/c_day"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:singleLine="true"
+                android:textColor="#EAF2F0"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/c_date"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
+                android:textColor="#EAF2F0"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/c_l1"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:singleLine="true"
+            android:textColor="#EAF2F0"
+            android:textSize="12sp"
+            android:paddingTop="2dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="6dp" />
+
+        <TextView
+            android:id="@+id/c_l2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:singleLine="true"
+            android:textColor="#EAF2F0"
+            android:textSize="12sp"
+            android:paddingTop="2dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="6dp" />
+
+        <TextView
+            android:id="@+id/c_l3"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:singleLine="true"
+            android:textColor="#EAF2F0"
+            android:textSize="12sp"
+            android:paddingTop="2dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="6dp" />
+
+        <TextView
+            android:id="@+id/c_l4"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:singleLine="true"
+            android:textColor="#EAF2F0"
+            android:textSize="12sp"
+            android:paddingTop="2dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="6dp" />
+
+        <TextView
+            android:id="@+id/c_l5"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:singleLine="true"
+            android:textColor="#EAF2F0"
+            android:textSize="12sp"
+            android:paddingTop="2dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="6dp" />
+
+        <TextView
+            android:id="@+id/c_l6"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:singleLine="true"
+            android:textColor="#EAF2F0"
+            android:textSize="12sp"
+            android:paddingTop="2dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="6dp" />
+    </LinearLayout>
+</FrameLayout>

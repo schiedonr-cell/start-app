@@ -5,6 +5,7 @@
     <string name="package_name">nl.ruben.start</string>
     <string name="custom_url_scheme">nl.ruben.start</string>
     <string name="widget_desc">Je planning van vandaag met knoppen naar Inbox, Notities en Focus</string>
+    <string name="widget_week_desc">Je week in dagblokken, zoals in de app</string>
     <string name="sc_focus">Focus</string>
     <string name="sc_focus_long">Focus (Start)</string>
     <string name="sc_notes">Notities</string>

@@ -528,13 +528,20 @@ function nudgeItems(days){var out=[],ns=S.nudge;if(!ns||!ns.on)return out;var no
   var near=op.filter(function(x){return x.m>=tmn-30&&x.m<=tmn+180}).sort(function(a,b){return a.m-b.m}),rest=op.filter(function(x){return near.indexOf(x)<0}).sort(function(a,b){return(a.m<0?1:0)-(b.m<0?1:0)||a.d-b.d}),c=near.concat(rest).slice(0,4).map(function(x){return{id:x.id,n:x.n,m:x.m}});
   out.push({id:hsh("nudge"+k+slot),at:at,type:"nudge",slot:slot,heavy:hv?1:0,total:op.length,k:k,cands:c,title:"Start",text:""})})});return out}
 function hsh(s){var h=7;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h)}
+function wkWidget(){var td=ds(),out=[];for(var d=0;d<7;d++){var dd=addDays(mon(0),d),k=dstr(dd),sc=(S.sched||{})[k]||{},lg=S.log[k]||[],rows=[];
+ appsOn(k).forEach(function(a){rows.push({o:tmin(a.t),n:a.n,t:a.t,c:ccC("agenda")})});
+ S.items.forEach(function(x){if(lg.indexOf(x.id)>-1)return;if(x.k=="taak"&&tdate(x)==k)rows.push({o:sc[x.id]!==undefined?sc[x.id]:5000,n:x.n,t:sc[x.id]!==undefined?hm(sc[x.id]):"",c:ccC("taak")});else if((x.k=="routine"||x.k=="vast")&&sc[x.id]!==undefined)rows.push({o:sc[x.id],n:x.n,t:hm(sc[x.id]),c:ccC("routine")})});
+ (S.plan[k]||[]).forEach(function(e){var x=get(e.id);if(x&&x.k=="huis"&&lg.indexOf(x.id)<0)rows.push({o:sc[x.id]!==undefined?sc[x.id]:6000,n:x.n,t:sc[x.id]!==undefined?hm(sc[x.id]):"",c:ccC("huis")})});
+ (S.wk||[]).forEach(function(w){if((w.n||"").trim()&&zOn(w,k)&&!(S.wl||{})[w.id+"|"+k])rows.push({o:w.tm?tmin(w.tm):4000,n:(w.em?w.em+" ":"")+w.n,t:w.tm||"",c:w.c||""})});
+ rows.sort(function(a,b){return a.o-b.o});
+ out.push({k:k,l:dd.toLocaleDateString("nl-NL",{weekday:"short"}).replace(".","").toUpperCase(),d:dd.getDate()+" "+dd.toLocaleDateString("nl-NL",{month:"short"}).replace(".",""),today:k==td,r:rows.map(function(r){return{n:r.n,t:r.t,c:r.c}})})}return out}
 function nativeSync(force){if(!NP)return;
  var days=[],W={},sig="",i;for(i=0;i<7;i++){var kd=dstr(addDays(new Date(),i));days.push(kd);W[kd]=calWant(kd);sig+=kd+JSON.stringify(W[kd].map(function(w){return[w.id,w.m,w.d]}))}
  var wi=[];days.forEach(function(k){var L=W[k].map(function(w){return{m:w.m,n:w.n,t:"",a:0,id:w.id,ic:(function(x){return x&&x.k=="taak"?"check":x&&x.k=="routine"?"sync":"home"})(get(w.id))}});S.appts.filter(function(a){return a.d==k}).forEach(function(a){L.push({m:tmin(a.t),n:a.n,t:hm(tmin(a.t))+" – "+hm(tmin(a.t)+60),a:1})});(S.wk||[]).forEach(function(w){if((w.n||"").trim()&&zOn(w,k)&&!(S.wl||{})[w.id+"|"+k])L.push({m:w.tm?tmin(w.tm):540,n:(w.em?w.em+" ":"")+w.n,t:"",a:0,id:w.id,ic:"check"})});L.sort(function(a,b){return a.m-b.m});L.forEach(function(q){var o={s:evMs(k,q.m),n:q.n,t:q.t,a:q.a,ic:q.ic||"cal"};if(q.id){o.id=q.id;o.k=k}wi.push(o)})});
- var nz=nudgeItems(days);sig+=JSON.stringify(wi)+JSON.stringify(S.wstyle||{})+JSON.stringify(S.nudge||{})+JSON.stringify(nz)+JSON.stringify(S.wk||[])+JSON.stringify(S.wl||{})+"|"+!!S.calsync+"|"+!!S.remind+"|"+(S.remmin==null?5:S.remmin);
+ var ww=JSON.stringify(wkWidget());var nz=nudgeItems(days);sig+=ww+JSON.stringify(wi)+JSON.stringify(S.wstyle||{})+JSON.stringify(S.nudge||{})+JSON.stringify(nz)+JSON.stringify(S.wk||[])+JSON.stringify(S.wl||{})+"|"+!!S.calsync+"|"+!!S.remind+"|"+(S.remmin==null?5:S.remmin);
  if(!force&&sig===NSIG)return;if(NB){NQ=true;return}
  NB=true;NSIG=sig;var jobs=[];
- jobs.push(NP.setWidgetStyle(wsArgs()).catch(function(){}));jobs.push(NP.setWidget({items:wi}).catch(function(){}));
+ jobs.push(NP.setWidgetStyle(wsArgs()).catch(function(){}));jobs.push(NP.setWidget({items:wi}).catch(function(){}));jobs.push(NP.setWeekWidget({json:ww}).catch(function(){}));
  var its=[];if(S.remind){var now=Date.now(),rm=(S.remmin==null?5:S.remmin)*60000;days.forEach(function(k){W[k].forEach(function(w){var at=evMs(k,w.m)-rm;if(at>now)its.push({id:hsh(k+w.id),title:w.n,text:"Eerste stap: "+w.s,at:at})})})}
  nz.forEach(function(q){its.push(q)});zRem(days,its);jobs.push(NP.setReminders({items:its}).catch(function(){}));
  if(S.calsync){var ev=[];days.forEach(function(k){W[k].forEach(function(w){ev.push({title:w.n,desc:"Eerste stap: "+w.s+"\n\n[Start]",start:evMs(k,w.m),end:evMs(k,w.e>w.m?w.e:w.m+5)})})});

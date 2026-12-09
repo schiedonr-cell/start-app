@@ -39,6 +39,22 @@
                 android:resource="@xml/start_widget_info" />
         </receiver>
 
+        <receiver
+            android:name=".StartWeekWidget"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/start_week_widget_info" />
+        </receiver>
+
+        <service
+            android:name=".StartWeekService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+
         <activity
             android:name=".WidgetActionActivity"
             android:exported="false"
