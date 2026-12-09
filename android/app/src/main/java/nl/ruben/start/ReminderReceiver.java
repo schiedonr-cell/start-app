@@ -275,6 +275,7 @@ public class ReminderReceiver extends BroadcastReceiver {
                 in.putExtra("id", id);
                 in.putExtra("title", o.optString("title"));
                 in.putExtra("text", o.optString("text"));
+                if ("timer".equals(o.optString("type"))) in.putExtra("type", "timer");
                 if ("nudge".equals(o.optString("type"))) {
                     in.putExtra("type", "nudge");
                     in.putExtra("slot", o.optInt("slot", 0));
