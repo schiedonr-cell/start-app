@@ -382,7 +382,9 @@ function after(){var l=LAST,m=(S.mn||{})[ds()]||0,c=S.cap||90,h='<div class="mid
  if(l&&get(l.id))h+='<button class="btn s" data-more="'+l.id+'" style="margin-top:8px">Nog 5 minuten '+esc(l.n.toLowerCase())+'</button>';
  return h+'<button class="btn s" data-r="1" style="margin-top:8px;border:0;color:var(--mut)">Klaar voor nu</button>'}
 var BID=null;
-function blkEd(){var x=get(BID);if(!x)return"";var m=sch()[BID];return'<h1>'+esc(x.n)+'</h1><p class="mut">Eerste stap: '+esc(stp(x))+'</p><label for="bt">Starttijd</label><input id="bt" type="time" value="'+(m!==undefined?hm(m):"")+'"><label for="bdur">Duur (minuten)</label><input id="bdur" type="number" value="'+bd(x)+'"><button class="btn" data-bsv="1">Opslaan</button><button class="btn" data-bgo="1" style="margin-top:8px">Start nu</button>'+(BID=="r4"?'<button class="btn" data-cl="1" style="margin-top:8px">Dag afsluiten</button>':'')+'<button class="btn s" data-btr="1" style="margin-top:8px">Haal uit de planning van deze dag</button><button class="btn s" data-bx="1" style="margin-top:8px;border:0;color:var(--mut)">Annuleren</button>'}
+function blkEd(){var x=get(BID)||zget(BID);if(!x)return"";return'<h1>'+esc(x.n)+'</h1><button class="btn" data-btr="1" style="margin-top:16px">Haal uit de planning van vandaag</button><button class="btn" data-bmo="1" style="margin-top:8px">Verplaats naar morgen</button><button class="btn s" data-bx="1" style="margin-top:8px;border:0;color:var(--mut)">Annuleren</button>'}
+function zTom(id,k){var t=dstr(addDays(zdt(k),1)),w=zget(id);if(w){if(w.rp){var c=JSON.parse(JSON.stringify(w));c.id="w"+Date.now();c.rp=null;c.ex=null;c.d=t;S.wk.push(c);zOut(id,k)}else{w.d=t}return}
+ var x=get(id);if(!x)return;if(x.k=="taak"){x.dt=t;var sc=(S.sched||{})[k];if(sc)delete sc[id]}else if(x.k=="huis"){moveHuis(x,k,t,null);S.skip=S.skip||{};(S.skip[k]=S.skip[k]||[]).push(id)}else zOut(id,k)}
 var PRE=0,HP=104,T0=420,T1=1440,DEFT=[510,780,1170];
 function hm(m){return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")}
 function tmin(t){var q=t.split(":");return +q[0]*60+ +q[1]}
@@ -653,9 +655,9 @@ function zOut(id,k){var w=zget(id);if(w){if(w.rp){w.ex=(w.ex||[]).concat(k)}else
 function shClose(){var e=document.getElementById("sh");if(e)e.remove()}
 function shOpen(id,k){shClose();var x=get(id);if(!x)return;var dn=zdt(k).toLocaleDateString("nl-NL",{weekday:"long",day:"numeric",month:"long"}),hint=x.k=="taak"?"De taak gaat terug naar Taken, zonder dag.":x.k=="huis"?"Het klusje komt later vanzelf weer terug.":"Het komt op een andere dag weer terug.";
  var e=document.createElement("div");e.id="sh";e.style.cssText="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.5);display:flex;align-items:flex-end";
- e.innerHTML='<div class="card" style="width:100%;margin:0;border-radius:18px 18px 0 0;padding:16px 16px 22px"><b style="font-size:18px">'+esc(x.n)+'</b><p class="mut" style="margin:4px 0 12px">'+dn+'</p><button class="btn" data-shr="'+id+'|'+k+'">Haal uit de planning van deze dag</button><p class="mut" style="margin:6px 0 12px">'+hint+'</p><button class="btn s" data-she="'+id+'" style="margin-bottom:8px">Bewerken</button><button class="btn s" data-shx="1">Sluiten</button></div>';document.body.appendChild(e)}
+ e.innerHTML='<div class="card" style="width:100%;margin:0;border-radius:18px 18px 0 0;padding:16px 16px 22px"><b style="font-size:18px">'+esc(x.n)+'</b><p class="mut" style="margin:4px 0 12px">'+dn+'</p><button class="btn" data-shr="'+id+'|'+k+'">Haal uit de planning van deze dag</button><p class="mut" style="margin:6px 0 12px">'+hint+'</p><button class="btn s" data-shm="'+id+'|'+k+'" style="margin-bottom:8px">Verplaats naar morgen</button><button class="btn s" data-she="'+id+'" style="margin-bottom:8px">Bewerken</button><button class="btn s" data-shx="1">Sluiten</button></div>';document.body.appendChild(e)}
 document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("button"),b=e.target;if(b&&b.id=="sh"){shClose();return}if(!t)return;var d=t.dataset;
- if(d.sh){var q=d.sh.split("|");shOpen(q[0],q[1])}else if(d.shx!==undefined)shClose();else if(d.shr){var q2=d.shr.split("|");zOut(q2[0],q2[1]);save();shClose();render()}else if(d.she){shClose();EID=d.she;scr="edit";render()}});
+ if(d.sh){var q=d.sh.split("|");shOpen(q[0],q[1])}else if(d.shx!==undefined)shClose();else if(d.shr){var q2=d.shr.split("|");zOut(q2[0],q2[1]);save();shClose();render()}else if(d.shm){var q3=d.shm.split("|");zTom(q3[0],q3[1]);save();shClose();render()}else if(d.she){shClose();EID=d.she;scr="edit";render()}});
 var ZD=null;
 document.addEventListener("pointerdown",function(e){var h=e.target.closest&&e.target.closest("[data-zo]");if(!h)return;var r=h.closest(".wr");if(!r)return;e.preventDefault();ZD=r;DRAG=true;r.classList.add("zdrag");try{h.setPointerCapture(e.pointerId)}catch(x){}});
 document.addEventListener("pointermove",function(e){if(!ZD)return;e.preventDefault();var el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.closest&&el.closest(".wr[data-ro]");if(t&&t!==ZD&&t.parentNode===ZD.parentNode){var rc=t.getBoundingClientRect();if(e.clientY<rc.top+rc.height/2)t.parentNode.insertBefore(ZD,t);else t.parentNode.insertBefore(ZD,t.nextSibling)}});
@@ -781,7 +783,7 @@ document.addEventListener("click",function(e){
  else if(d.op){BID=d.op;scr="blk";render()}
  else if(d.bsv){var tv=document.getElementById("bt").value,dv=parseInt(document.getElementById("bdur").value);if(tv)place(BID,Math.max(T0,Math.min(T1-5,tmin(tv))));if(dv>0){S.dur=S.dur||{};(S.dur[ds()]=S.dur[ds()]||{})[BID]=dv}save();scr="start";render()}
  else if(d.bgo){begin(BID)}
- else if(d.btr){zOut(BID,ds());save();scr="start";render()}
+ else if(d.bmo){zTom(BID,ds());save();scr="start";render()}else if(d.btr){zOut(BID,ds());save();scr="start";render()}
  else if(d.bx){scr="start";render()}
  else if(d.sub){S.sub=d.sub;save();render()}
  else if(d.ia){var iv=document.getElementById("ib").value.trim();if(iv){inb().unshift({id:"i"+Date.now(),t:iv});save()}render()}
