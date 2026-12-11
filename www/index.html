@@ -382,7 +382,7 @@ function after(){var l=LAST,m=(S.mn||{})[ds()]||0,c=S.cap||90,h='<div class="mid
  if(l&&get(l.id))h+='<button class="btn s" data-more="'+l.id+'" style="margin-top:8px">Nog 5 minuten '+esc(l.n.toLowerCase())+'</button>';
  return h+'<button class="btn s" data-r="1" style="margin-top:8px;border:0;color:var(--mut)">Klaar voor nu</button>'}
 var BID=null;
-function blkEd(){var x=get(BID);if(!x)return"";var m=sch()[BID];return'<h1>'+esc(x.n)+'</h1><p class="mut">Eerste stap: '+esc(stp(x))+'</p><label for="bt">Starttijd</label><input id="bt" type="time" value="'+(m!==undefined?hm(m):"")+'"><label for="bdur">Duur (minuten)</label><input id="bdur" type="number" value="'+bd(x)+'"><button class="btn" data-bsv="1">Opslaan</button><button class="btn" data-bgo="1" style="margin-top:8px">Start nu</button>'+(BID=="r4"?'<button class="btn" data-cl="1" style="margin-top:8px">Dag afsluiten</button>':'')+'<button class="btn s" data-btr="1" style="margin-top:8px">Terug naar nog te plaatsen</button><button class="btn s" data-bx="1" style="margin-top:8px;border:0;color:var(--mut)">Annuleren</button>'}
+function blkEd(){var x=get(BID);if(!x)return"";var m=sch()[BID];return'<h1>'+esc(x.n)+'</h1><p class="mut">Eerste stap: '+esc(stp(x))+'</p><label for="bt">Starttijd</label><input id="bt" type="time" value="'+(m!==undefined?hm(m):"")+'"><label for="bdur">Duur (minuten)</label><input id="bdur" type="number" value="'+bd(x)+'"><button class="btn" data-bsv="1">Opslaan</button><button class="btn" data-bgo="1" style="margin-top:8px">Start nu</button>'+(BID=="r4"?'<button class="btn" data-cl="1" style="margin-top:8px">Dag afsluiten</button>':'')+'<button class="btn s" data-btr="1" style="margin-top:8px">Haal uit de planning van deze dag</button><button class="btn s" data-bx="1" style="margin-top:8px;border:0;color:var(--mut)">Annuleren</button>'}
 var PRE=0,HP=104,T0=420,T1=1440,DEFT=[510,780,1170];
 function hm(m){return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")}
 function tmin(t){var q=t.split(":");return +q[0]*60+ +q[1]}
@@ -781,7 +781,7 @@ document.addEventListener("click",function(e){
  else if(d.op){BID=d.op;scr="blk";render()}
  else if(d.bsv){var tv=document.getElementById("bt").value,dv=parseInt(document.getElementById("bdur").value);if(tv)place(BID,Math.max(T0,Math.min(T1-5,tmin(tv))));if(dv>0){S.dur=S.dur||{};(S.dur[ds()]=S.dur[ds()]||{})[BID]=dv}save();scr="start";render()}
  else if(d.bgo){begin(BID)}
- else if(d.btr){delete sch()[BID];save();scr="start";render()}
+ else if(d.btr){zOut(BID,ds());save();scr="start";render()}
  else if(d.bx){scr="start";render()}
  else if(d.sub){S.sub=d.sub;save();render()}
  else if(d.ia){var iv=document.getElementById("ib").value.trim();if(iv){inb().unshift({id:"i"+Date.now(),t:iv});save()}render()}
