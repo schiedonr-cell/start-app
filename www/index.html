@@ -397,7 +397,7 @@ function ivTxt(n){return n==1?"elke dag":n%30==0?(n==30?"elke maand":"elke "+n/3
 function ivSel(id,n){var u=n&&n%30==0?30:n&&n%7==0?7:1,v=n?n/u:"";return'<div class="row" style="flex-wrap:nowrap"><input id="'+id+'" type="number" value="'+v+'" style="margin:0"><select id="'+id+'u" style="margin:0"><option value="1"'+(u==1?" selected":"")+'>dagen</option><option value="7"'+(u==7?" selected":"")+'>weken</option><option value="30"'+(u==30?" selected":"")+'>maanden</option></select></div>'}
 function ivGet(id){var v=parseInt(document.getElementById(id).value),u=+document.getElementById(id+"u").value;return v>0?v*u:0}
 function unstack(){try{var k=ds(),sc=(S.sched||{})[k];if(!sc)return;var du=(S.dur||{})[k]||{},lg=S.log[k]||[],q=function(v){return Math.ceil(v/15)*15},ids=Object.keys(sc).filter(function(id){return get(id)&&lg.indexOf(id)<0&&since(id)>0}),ch=false,b=[];ids.sort(function(a,c){return sc[a]-sc[c]});ids.forEach(function(id){var d=q(du[id]||mins(get(id))),t=sc[id],hit=function(t){return b.some(function(r){return t<r[1]&&t+d>r[0]})};if(hit(t)){var t2=q(t);while(hit(t2)&&t2<=1290)t2+=15;if(t2<=1290&&!hit(t2)){sc[id]=t2;t=t2;ch=true}}b.push([t,t+d])});if(ch)save()}catch(e){}}
-function autoPref(){try{var sc=sch(),ch=false;S.items.forEach(function(x){if((x.k=="routine"||x.k=="vast")&&sc[x.id]===undefined&&since(x.id)>0&&(S.pref||{})[x.id]!==undefined){sc[x.id]=S.pref[x.id];ch=true}});if(ch)save()}catch(e){}}
+function autoPref(){try{var sc=sch(),ch=false;S.items.forEach(function(x){if((x.k=="routine"||x.k=="vast")&&sc[x.id]===undefined&&since(x.id)>0&&((S.skip||{})[ds()]||[]).indexOf(x.id)<0&&(S.pref||{})[x.id]!==undefined){sc[x.id]=S.pref[x.id];ch=true}});if(ch)save()}catch(e){}}
 function dag(){autoPref();unstack();var td=ds(),dt=new Date().toLocaleDateString("nl-NL",{weekday:"long",day:"numeric",month:"long"});var bt='<button class="btn" data-nu="1" style="margin-top:10px">'+ic("focus",20)+' Wat nu?</button><button class="btn" data-fc="1" style="margin-top:8px">'+ic("focus",20)+' Focus</button><button class="btn s" data-cl="1" style="margin-top:8px">'+(jget(ds())?'Dag afsluiten aanpassen':'Dag afsluiten')+'</button>',pl=S.dv=="pl",tg='<div class="row" style="margin:6px 0 0"><button class="sm'+(pl?' s':'')+'" data-dv="l">Lijst</button><button class="sm'+(pl?'':' s')+'" data-dv="pl">Dagplanning</button></div>';if(pl)return'<div><h1>Vandaag</h1><p class="mut">'+dt+'</p></div>'+tg+dagOld()+bt;
  ZALL=true;var L=weekGrid([new Date()],td,{});ZALL=false;var jj=jget(td);
  return'<div><h1>Vandaag</h1><p class="mut">'+dt+'</p></div>'+tg+''+L+''+bt}
@@ -415,7 +415,7 @@ function dagOld(){
  h+='<div class="tray">'+tray.map(function(i){return'<div class="chp'+(since(i.x.id)==0?" dn":"")+'"><button class="hd" data-dr="'+i.x.id+'" aria-label="Sleep">⠿</button><span>'+ic(iconFor(i.x),16)+' '+esc(i.x.n)+'</span>'+(since(i.x.id)==0?'<button class="hd" data-un="'+i.x.id+'" aria-label="Toch niet gedaan">↩</button>':'')+(sw(i.x)?'<button class="hd" data-sw="'+i.x.id+'" aria-label="Andere" style="font-size:18px">↻</button>':'')+(since(i.x.id)==0?'':'<button class="hd ck" data-ck="'+i.x.id+'" aria-label="Klaar">✓</button>')+'<button class="sm" data-pl="'+i.x.id+'" data-pp="'+i.p+'">Plaats</button></div>'}).join("")+'</div></div>';
  var TRH=(tray.length?h:"")+DNH;h=H0;
  var ap=appsOn(ds()).sort(function(a,b){return a.t<b.t?-1:1}),bl=[];
- var uix=0;items.forEach(function(i){if(since(i.x.id)<=0)return;if(s[i.x.id]!==undefined)bl.push({id:i.x.id,m:s[i.x.id],d:bd(i.x),x:i.x,t:"i"});else{bl.push({id:i.x.id,m:T0+uix*30,d:bd(i.x),x:i.x,t:"i",u:1});uix++}});
+ var uix=0;items.forEach(function(i){if(since(i.x.id)<=0||((S.skip||{})[ds()]||[]).indexOf(i.x.id)>-1)return;if(s[i.x.id]!==undefined)bl.push({id:i.x.id,m:s[i.x.id],d:bd(i.x),x:i.x,t:"i"});else{bl.push({id:i.x.id,m:T0+uix*30,d:bd(i.x),x:i.x,t:"i",u:1});uix++}});
  (S.wk||[]).forEach(function(w){if(!(w.n||"").trim()||!zOn(w,ds()))return;var dn=(S.wl||{})[w.id+"|"+ds()],pm=s[w.id]!==undefined?s[w.id]:(w.tm?tmin(w.tm):undefined),u=0;if(pm===undefined){if(dn)return;pm=T0+uix*30;uix++;u=1}bl.push({id:w.id,m:pm,d:15,t:"w",w:w,dn:dn,u:u})});
  ap.forEach(function(a){bl.push({id:a.id,m:tmin(a.t),d:a.dur||60,n:a.n,t:"a"})});
  bl.sort(function(a,b){return a.m-b.m});var CL=[],CE=-1,CC=null;
@@ -585,7 +585,7 @@ function emo(x){var n=(x.n||"").toLowerCase(),t=[["vaatwasser|afwas|keuken|aanre
 var WD=null,WF=null,WP="",ZRT="m",ZSW=["","#8a98a3","#e53935","#fb8c00","#fdd835","#43a047","#00897b","#1e88e5","#8e24aa","#d81b60"],ZEM=Array.from("😀🙂😴💪🏃🧘🛒🍎🍳🍽️🧹🧺🚿🛁🗑️📞✉️💶📅⏰💼📚✏️🎨🎵🎭🎄🎁🎂🏠🔧🚗🚲🚆✈️🐕🩺💊🧾⭐❤️✅❗❓🔑💡🌱☀️🌧️");
 function zget(id){return(S.wk||[]).filter(function(w){return w.id==id})[0]}
 function zdt(k){return new Date(k+"T12:00:00")}
-function zOn(w,k){if(k<w.d)return false;if(k==w.d)return true;var r=w.rp;if(!r)return false;var a=zdt(w.d),b=zdt(k),df=Math.round((b-a)/864e5),n=r.n||1,ok=false;
+function zOn(w,k){if(k<w.d)return false;if(w.ex&&w.ex.indexOf(k)>-1)return false;if(k==w.d)return true;var r=w.rp;if(!r)return false;var a=zdt(w.d),b=zdt(k),df=Math.round((b-a)/864e5),n=r.n||1,ok=false;
  if(r.u=="d")ok=df%n==0;else if(r.u=="w")ok=df%(7*n)==0;else if(r.u=="m"){var mo=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth();ok=mo%n==0&&b.getDate()==a.getDate()}else if(r.u=="y")ok=b.getMonth()==a.getMonth()&&b.getDate()==a.getDate();
  if(!ok)return false;if(r.e=="o"&&r.v&&k>r.v)return false;
  if(r.e=="a"&&r.v){var c=0,q=new Date(a);while(dstr(q)<=k&&c<=r.v+1){var kk=dstr(q);if(zOnRaw(w,kk))c++;q.setDate(q.getDate()+1)}return c<=+r.v}
@@ -647,6 +647,15 @@ document.addEventListener("click",function(e){var t=e.target.closest&&e.target.c
  else if(d.zadd){var n=Math.max(0,parseInt(document.getElementById("zrn2").value)||0),u=document.getElementById("zru2").value;f.rm=f.rm||[];f.rm.push({t:ZRT,n:n,u:u});save();if(NP&&NP.requestNotif)NP.requestNotif().catch(function(){});zRe(false)}
  else if(d.zrd!==undefined){f.rm.splice(+d.zrd,1);save();zRe(false)}
 });
+function zOut(id,k){var w=zget(id);if(w){if(w.rp){w.ex=(w.ex||[]).concat(k)}else S.wk=S.wk.filter(function(q){return q.id!=id});return}
+ var x=get(id);if(!x)return;var sc=(S.sched||{})[k];if(sc)delete sc[id];
+ if(x.k=="taak"){x.dt="";x.b=1}else{if(x.k=="huis")S.plan[k]=(S.plan[k]||[]).filter(function(q){return q.id!=id});S.skip=S.skip||{};(S.skip[k]=S.skip[k]||[]).push(id)}}
+function shClose(){var e=document.getElementById("sh");if(e)e.remove()}
+function shOpen(id,k){shClose();var x=get(id);if(!x)return;var dn=zdt(k).toLocaleDateString("nl-NL",{weekday:"long",day:"numeric",month:"long"}),hint=x.k=="taak"?"De taak gaat terug naar Taken, zonder dag.":x.k=="huis"?"Het klusje komt later vanzelf weer terug.":"Het komt op een andere dag weer terug.";
+ var e=document.createElement("div");e.id="sh";e.style.cssText="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.5);display:flex;align-items:flex-end";
+ e.innerHTML='<div class="card" style="width:100%;margin:0;border-radius:18px 18px 0 0;padding:16px 16px 22px"><b style="font-size:18px">'+esc(x.n)+'</b><p class="mut" style="margin:4px 0 12px">'+dn+'</p><button class="btn" data-shr="'+id+'|'+k+'">Haal uit de planning van deze dag</button><p class="mut" style="margin:6px 0 12px">'+hint+'</p><button class="btn s" data-she="'+id+'" style="margin-bottom:8px">Bewerken</button><button class="btn s" data-shx="1">Sluiten</button></div>';document.body.appendChild(e)}
+document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("button"),b=e.target;if(b&&b.id=="sh"){shClose();return}if(!t)return;var d=t.dataset;
+ if(d.sh){var q=d.sh.split("|");shOpen(q[0],q[1])}else if(d.shx!==undefined)shClose();else if(d.shr){var q2=d.shr.split("|");zOut(q2[0],q2[1]);save();shClose();render()}else if(d.she){shClose();EID=d.she;scr="edit";render()}});
 var ZD=null;
 document.addEventListener("pointerdown",function(e){var h=e.target.closest&&e.target.closest("[data-zo]");if(!h)return;var r=h.closest(".wr");if(!r)return;e.preventDefault();ZD=r;DRAG=true;r.classList.add("zdrag");try{h.setPointerCapture(e.pointerId)}catch(x){}});
 document.addEventListener("pointermove",function(e){if(!ZD)return;e.preventDefault();var el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.closest&&el.closest(".wr[data-ro]");if(t&&t!==ZD&&t.parentNode===ZD.parentNode){var rc=t.getBoundingClientRect();if(e.clientY<rc.top+rc.height/2)t.parentNode.insertBefore(ZD,t);else t.parentNode.insertBefore(ZD,t.nextSibling)}});
@@ -667,7 +676,7 @@ function zRem(days,its){var now=Date.now(),mult={m:60000,h:3600000,d:86400000,w:
 var ZALL=false;
 function weekGrid(days,td,FP){var h='<div class="wg'+(ZALL?' one':'')+'">';
  days.forEach(function(d){var k=dstr(d),sc=(S.sched||{})[k]||{},lg=S.log[k]||[],rows=[],seen={};
-  var add=function(r){if(r.x){if(seen[r.x.id])return;seen[r.x.id]=1}rows.push(r)};
+  var add=function(r){if(r.x){if(seen[r.x.id]||((S.skip||{})[k]||[]).indexOf(r.x.id)>-1)return;seen[r.x.id]=1}rows.push(r)};
   appsOn(k).forEach(function(a){add({o:tmin(a.t),ev:a})});
   S.items.forEach(function(x){if(lg.indexOf(x.id)>-1)return;if(x.k=="taak"&&tdate(x)==k)add({o:sc[x.id]!==undefined?sc[x.id]:5000,x:x,tm:sc[x.id],dt:1});else if((x.k=="routine"||x.k=="vast")&&sc[x.id]!==undefined)add({o:sc[x.id],x:x,tm:sc[x.id]})});
   (S.plan[k]||[]).forEach(function(e){var x=get(e.id);if(x&&x.k=="huis"&&lg.indexOf(x.id)<0)add({o:sc[x.id]!==undefined?sc[x.id]:6000,x:x,tm:sc[x.id],dh:k>=td?x.id+"|"+k:""})});
@@ -683,7 +692,7 @@ function weekGrid(days,td,FP){var h='<div class="wg'+(ZALL?' one':'')+'">';
    if(r.w){var w=r.w,od=!r.wdn&&k<td;return'<div class="wr'+(r.wdn?' dn':'')+'" data-ro="'+w.id+'"'+(w.bg?' style="background:'+w.bg+';border-radius:8px;margin:1px 4px;padding:3px 4px"':'')+'>'+(w.nc?'<span class="wcb nb"></span>':'<button class="wcb'+(r.wdn?' on':'')+'" data-zc="'+w.id+'|'+k+'" aria-label="Afvinken">'+(r.wdn?'\u2713':'')+'</button>')+'<div class="wtc"><span class="wtt" style="'+zSty(w,od)+'">'+(w.em?w.em+' ':'')+esc(w.n)+(w.rp?' \uD83D\uDD01':'')+'</span>'+(w.tm&&!ZALL?'<span class="wtm">'+w.tm+'</span>':'')+'</div>'+(ZALL?'<button class="hd zo" data-zo="1" aria-label="Verschuiven">\u283F</button>':'')+'</div>'}
    var x=r.x,cb=r.dn?(isT?'<button class="wcb on" data-un="'+x.id+'" aria-label="Toch niet gedaan">✓</button>':'<span class="wcb on">✓</span>'):((r.dt||isT&&!r.proj)?'<button class="wcb" data-ck="'+x.id+'" aria-label="Klaar"></button>':'<span class="wcb off"></span>'),
    hdl=ZALL?'<button class="hd zo" data-zo="1" aria-label="Verschuiven">\u283F</button>':r.dt?'<button class="hd" data-dt="'+x.id+'" aria-label="Sleep naar een andere dag">⠿</button>':(r.dh?'<button class="hd" data-dh="'+r.dh+'" aria-label="Sleep naar een andere dag">⠿</button>':'');
-   var cs=ccS(ccKind(x));return'<div class="wr'+(r.dn?' dn':'')+(r.proj?' pj':'')+'" data-ro="'+x.id+'"'+(cs?' style="'+cs+'border-radius:8px;margin:1px 4px;padding:3px 4px"':'')+'>'+cb+'<div class="wtc"><button class="wtt" data-ed="'+x.id+'">'+emo(x)+' '+esc(x.n)+'</button>'+(r.tm!==undefined&&!ZALL?'<span class="wtm">'+hm(r.tm)+'</span>':'')+'</div>'+hdl+'</div>'}).join("")+'</div>'});
+   var cs=ccS(ccKind(x));return'<div class="wr'+(r.dn?' dn':'')+(r.proj?' pj':'')+'" data-ro="'+x.id+'"'+(cs?' style="'+cs+'border-radius:8px;margin:1px 4px;padding:3px 4px"':'')+'>'+cb+'<div class="wtc"><button class="wtt" data-sh="'+x.id+'|'+k+'">'+emo(x)+' '+esc(x.n)+'</button>'+(r.tm!==undefined&&!ZALL?'<span class="wtm">'+hm(r.tm)+'</span>':'')+'</div>'+hdl+'</div>'}).join("")+'</div>'});
  return h+'</div>'}
 function weekView(){
  var m0=mon(WK),days=[],i,td=ds(),FP={};Object.keys(S.plan||{}).forEach(function(k2){if(k2>=td)(S.plan[k2]||[]).forEach(function(e){if((S.log[k2]||[]).indexOf(e.id)<0)FP[e.id]=1})});for(i=0;i<7;i++)days.push(addDays(m0,i));
