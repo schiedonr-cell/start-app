@@ -1,6 +1,7 @@
 package nl.ruben.start;
 
 import android.app.AlarmManager;
+import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
@@ -114,7 +115,46 @@ public class ReminderReceiver extends BroadcastReceiver {
         }
     }
 
+    static final String RCHANNEL = "start_timer_run";
+
+    /** Loopt-melding met aftellende tijd, zichtbaar op het vergrendelscherm terwijl de timer loopt. */
+    static void showRunning(Context context, long at, String name) {
+        try {
+            NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (Build.VERSION.SDK_INT >= 26) {
+                NotificationChannel ch = new NotificationChannel(RCHANNEL, "Timer loopt", NotificationManager.IMPORTANCE_LOW);
+                ch.setDescription("Laat zien hoe lang je timer nog loopt");
+                ch.setSound(null, null);
+                ch.enableVibration(false);
+                ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+                nm.createNotificationChannel(ch);
+            }
+            String nm2 = (name == null || name.trim().isEmpty()) ? "Timer" : name;
+            NotificationCompat.Builder b = new NotificationCompat.Builder(context, RCHANNEL)
+                .setSmallIcon(R.drawable.ic_stat)
+                .setContentTitle(nm2)
+                .setContentText("Timer loopt")
+                .setWhen(at)
+                .setShowWhen(true)
+                .setUsesChronometer(true)
+                .setChronometerCountDown(true)
+                .setOngoing(true)
+                .setOnlyAlertOnce(true)
+                .setPriority(NotificationCompat.PRIORITY_LOW)
+                .setCategory(NotificationCompat.CATEGORY_PROGRESS)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setContentIntent(openIntent(context, "focus", TIMER_ID + 3));
+            NotificationManagerCompat.from(context).notify(TIMER_ID, b.build());
+        } catch (Exception e) {
+            // zonder melding blijft de wekker gewoon werken
+        }
+    }
+
     static void startTimer(Context context, long at, String title, String text) {
+        startTimer(context, at, title, text, null);
+    }
+
+    static void startTimer(Context context, long at, String title, String text, String name) {
         AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0);
         Intent in = new Intent(context, ReminderReceiver.class);
@@ -134,6 +174,7 @@ public class ReminderReceiver extends BroadcastReceiver {
             if (Build.VERSION.SDK_INT >= 23) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
             else am.set(AlarmManager.RTC_WAKEUP, at, pi);
         }
+        showRunning(context, at, name);
     }
 
     static void cancelTimer(Context context) {

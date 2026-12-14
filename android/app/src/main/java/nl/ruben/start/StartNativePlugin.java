@@ -307,7 +307,7 @@ public class StartNativePlugin extends Plugin {
     public void startTimer(PluginCall call) {
         Long at = call.getLong("at");
         if (at == null) { call.resolve(); return; }
-        ReminderReceiver.startTimer(getContext(), at, call.getString("title", "Start"), call.getString("text", ""));
+        ReminderReceiver.startTimer(getContext(), at, call.getString("title", "Start"), call.getString("text", ""), call.getString("name", ""));
         call.resolve();
     }
 
