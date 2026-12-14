@@ -205,7 +205,7 @@ function push(){}
 var DRAG=false;
 document.addEventListener("pointerdown",function(e){if(e.target.closest&&e.target.closest("[data-dr],[data-dt],[data-rz]"))DRAG=true},true);
 ["pointerup","pointercancel"].forEach(function(n){document.addEventListener(n,function(){DRAG=false},true)});
-function busy(){var a=document.activeElement;return DRAG||scr=="note"||scr=="wkday"||scr=="edit"||scr=="blk"||scr=="ci"||scr=="mem"||scr=="close"||scr=="timer"||scr=="att"||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))||(a&&a.isContentEditable)}
+function busy(){var a=document.activeElement;return DRAG||scr=="note"||scr=="wkday"||scr=="edit"||scr=="blk"||scr=="ci"||scr=="coach"||scr=="mem"||scr=="close"||scr=="timer"||scr=="att"||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))||(a&&a.isContentEditable)}
 function mig(){if(!S.f_r4){if(!get("r4"))S.items.push({id:"r4",n:"Avondroutine",k:"routine",p:2,l:0,mm:[5,10,15],v:["Alleen even je dag afsluiten in Start","Paar dingen op hun plek, morgen bekijken, dag afsluiten","Kort opruimrondje, morgen bekijken, dag afsluiten"],s:"Leg drie dingen op hun plek"});S.pref=S.pref||{};if(S.pref.r4===undefined)S.pref.r4=1320;S.f_r4=1}var k=get("v2");if(k&&k.k=="vast"){k.k="routine";k.p=2;k.l=0;k.mm=[5,10,10];k.v=["Even het grootste wegzetten","Keuken opruimen en aanrecht schoon","Keuken helemaal opruimen"];delete k.iv;delete k.m}var r=get("v1");if(r&&r.k=="vast"){r.k="routine";r.p=1;r.l=0;r.mm=[2,2,2];r.v=["Zet de robot aan","Zet de robot aan","Zet de robot aan"];delete r.iv;delete r.m}}
 function applyRemote(d){try{S=JSON.parse(d.data);mig();LTS=d.ts;try{localStorage.setItem("startv4",d.data);localStorage.setItem("startts",String(LTS))}catch(e){}applyTheme();render()}catch(e){}}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -232,7 +232,7 @@ function pick(){return ranked(function(x){return skip.indexOf(x.id)<0})[0]||null
 function render(){
  if(REM&&!busy()){var rd=REM;REM=null;applyRemote(rd);return}
  var h="",cls="";
- if(scr=="edit")h=edit();else if(scr=="blk")h=blkEd();else if(scr=="note")h=noteEd();else if(scr=="wkday")h=wkDay();else if(scr=="close")h=closeEd();else if(scr=="ci")h=ciView();else if(scr=="mem")h=memView();else if(scr=="start"&&PG[tab])h=PG[tab]();
+ if(scr=="edit")h=edit();else if(scr=="blk")h=blkEd();else if(scr=="note")h=noteEd();else if(scr=="wkday")h=wkDay();else if(scr=="close")h=closeEd();else if(scr=="ci")h=ciView();else if(scr=="coach")h=coachView();else if(scr=="mem")h=memView();else if(scr=="start"&&PG[tab])h=PG[tab]();
  else if(scr=="focus")h=fView();else if(scr=="part")h=partV();else if(scr=="att")h=attView();
  else if(tab=="dag"&&scr=="start")h=dag();
  else if(tab=="dag"&&scr=="kies")h=kies();
@@ -542,7 +542,7 @@ function wkWidget(){var td=ds(),out=[];for(var d=0;d<7;d++){var dd=addDays(mon(0
 function nativeSync(force){if(!NP)return;
  var days=[],W={},sig="",i;for(i=0;i<7;i++){var kd=dstr(addDays(new Date(),i));days.push(kd);W[kd]=calWant(kd);sig+=kd+JSON.stringify(W[kd].map(function(w){return[w.id,w.m,w.d]}))}
  var wi=[];days.forEach(function(k){var L=W[k].map(function(w){return{m:w.m,n:w.n,t:"",a:0,id:w.id,ic:(function(x){return x&&x.k=="taak"?"check":x&&x.k=="routine"?"sync":"home"})(get(w.id))}});S.appts.filter(function(a){return a.d==k}).forEach(function(a){L.push({m:tmin(a.t),n:a.n,t:hm(tmin(a.t))+" – "+hm(tmin(a.t)+60),a:1})});(S.wk||[]).forEach(function(w){if((w.n||"").trim()&&zOn(w,k)&&!(S.wl||{})[w.id+"|"+k])L.push({m:w.tm?tmin(w.tm):540,n:(w.em?w.em+" ":"")+w.n,t:"",a:0,id:w.id,ic:"check"})});L.sort(function(a,b){return a.m-b.m});L.forEach(function(q){var o={s:evMs(k,q.m),n:q.n,t:q.t,a:q.a,ic:q.ic||"cal"};if(q.id){o.id=q.id;o.k=k}wi.push(o)})});
- var ww=JSON.stringify(wkWidget());var nz=nudgeItems(days);sig+=ww+JSON.stringify(wi)+JSON.stringify(S.wstyle||{})+JSON.stringify(S.nudge||{})+JSON.stringify(nz)+JSON.stringify(S.wk||[])+JSON.stringify(S.wl||{})+"|"+!!S.calsync+"|"+!!S.remind+"|"+(S.remmin==null?5:S.remmin)+JSON.stringify(S.cirem||{})+(S.ci&&S.ci[ds()]?1:0);
+ var ww=JSON.stringify(wkWidget());var nz=nudgeItems(days);sig+=ww+JSON.stringify(wi)+JSON.stringify(S.wstyle||{})+JSON.stringify(S.nudge||{})+JSON.stringify(nz)+JSON.stringify(S.wk||[])+JSON.stringify(S.wl||{})+"|"+!!S.calsync+"|"+!!S.remind+"|"+(S.remmin==null?5:S.remmin)+JSON.stringify(S.cirem||{})+(S.ci&&S.ci[ds()]?1:0)+JSON.stringify(S.cr||[]);
  if(!force&&sig===NSIG)return;if(NB&&Date.now()-NBT<8000){NQ=true;calSoon();return}
  NB=true;NBT=Date.now();NSIG=sig;var jobs=[];
  jobs.push(NP.setWidgetStyle(wsArgs()).catch(function(){}));jobs.push(NP.setWidget({items:wi}).catch(function(){}));jobs.push(NP.setWeekWidget({json:ww}).catch(function(){}));
@@ -906,12 +906,10 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden){if(
 /* ===== Check-in, coach-geheugen, stippen ===== */
 var CIX=null;
 function ciSeed(){if(S.memv)return;S.memv=1;S.mem=S.mem||[];[["Honden uitlaten, 4 keer per dag, is vast en moet. Dat is geen ontspannen wandeling voor mij."],["Keuken opruimen na het avondeten en een check voor het slapen gaan lukt goed."],["Dingen voor mezelf starten is moeilijk, ook als ze klein zijn. Direct resultaat zien helpt."]].forEach(function(a,i){S.mem.push({id:"m"+Date.now()+i,t:a[0]})});save()}
-function ciCard(){var k=ds(),c=(S.ci||{})[k];
- if(!c)return'<div class="card" style="margin-top:10px"><b>Even inchecken?</b><p class="mut" style="margin:4px 0 8px">Wat past er vandaag? Dat kost een minuutje.</p><button class="btn s" data-cio="1">Check-in doen</button></div>';
- var lg=S.log[k]||[],h='<div class="card" style="margin-top:10px"><b>Je koos voor vandaag</b>';
- if(!(c.pick||[]).length)h+='<p class="mut" style="margin:4px 0 0">Niets gekozen. Dat is ook prima.</p>';
- else h+=c.pick.map(function(id){var x=get(id);if(!x)return"";var dn=lg.indexOf(id)>-1;return'<div class="ap"><span>'+(dn?'✓ ':'○ ')+esc(x.n)+'</span></div>'}).join("");
- return h+'<button class="sm s" data-cio="1" style="margin-top:8px">Check-in aanpassen</button></div>'}
+function ciCard(){var c=(S.ci||{})[ds()],lg=S.log[ds()]||[];
+ var h='<div class="card" style="margin-top:10px"><b>Coach</b><p class="mut" style="margin:4px 0 8px">'+(c?'Je hebt ingecheckt. Praat verder over wat vandaag past.':'Kom je niet op gang, of is het te veel? Praat er even over.')+'</p><button class="btn" data-coo="1">Praat met je coach</button>';
+ if(c&&(c.pick||[]).length)h+='<p class="mut" style="margin:10px 0 4px">Je koos voor vandaag</p>'+c.pick.map(function(id){var x=get(id);if(!x)return"";return'<div class="ap"><span>'+(lg.indexOf(id)>-1?'✓ ':'○ ')+esc(x.n)+'</span></div>'}).join("");
+ return h+'<button class="sm s" data-cio="1" style="margin-top:10px">'+(c?'Check-in aanpassen':'Snelle check-in')+'</button></div>'}
 function ciView(){CIX=CIX||{e:null,s:null,pick:[]};var k=ds(),op=openFor(k);
  var ch=function(key,lab){return'<div class="chips" style="margin-top:8px">'+lab.map(function(l,i){return'<button data-ci'+key+'="'+i+'" style="--c:var(--ac)" aria-pressed="'+(CIX[key]===i)+'">'+l+'</button>'}).join("")+'</div>'};
  var h='<h1>Check-in</h1><p class="mut">Er is geen goed of fout. We kijken wat er vandaag past.</p>';
@@ -921,9 +919,9 @@ function ciView(){CIX=CIX||{e:null,s:null,pick:[]};var k=ds(),op=openFor(k);
  h+='</div><button class="btn" data-cid="1">Klaar</button><button class="btn s" data-cix="1" style="margin-top:8px">Nu niet</button>'+weekCard();
  return h}
 function ciOpen(){var c=(S.ci||{})[ds()];CIX=c?{e:c.e,s:c.s,pick:(c.pick||[]).slice()}:{e:null,s:null,pick:[]};scr="ci";render()}
-function ciRem(days,its){var r=S.cirem;if(!r||!r.on)return;var now=Date.now(),tm=tmin(r.t||"08:30");days.forEach(function(k){if(S.ci&&S.ci[k])return;var at=evMs(k,tm);if(at>now)its.push({id:hsh("ci"+k),title:"Even inchecken",text:"Wat past er vandaag? Kleine stappen zijn genoeg.",at:at})})}
+function ciRem(days,its){var now0=Date.now();(S.cr||[]).forEach(function(c){if(c.at>now0)its.push({id:hsh("cr"+c.id),title:"Coach",text:c.text,at:c.at})});var r=S.cirem;if(!r||!r.on)return;var now=Date.now(),tm=tmin(r.t||"08:30");days.forEach(function(k){if(S.ci&&S.ci[k])return;var at=evMs(k,tm);if(at>now)its.push({id:hsh("ci"+k),title:"Coach",text:"Even praten over wat vandaag past?",at:at})})}
 function coachCard(){ciSeed();var r=S.cirem||{on:false,t:"08:30"};
- return'<h2>Check-in en coach</h2><div class="card"><button class="btn s" data-mem="1">Wat de coach weet ('+((S.mem||[]).length)+')</button><button class="btn'+(r.on?' s':'')+'" data-cir="1" style="margin-top:10px">'+(r.on?'Check-in herinnering aan. Tik om uit te zetten':'Zet check-in herinnering aan')+'</button>'+(r.on?'<label for="cit" style="display:block;margin-top:8px">Hoe laat?</label><input id="cit" type="time" value="'+(r.t||"08:30")+'">':'')+'<p class="mut" style="margin-top:8px">Een melding op een vast moment, bijvoorbeeld in de ochtend of de avond. Als je al hebt ingecheckt, komt hij niet.</p></div>'}
+ return'<h2>Check-in en coach</h2><div class="card"><button class="btn s" data-mem="1">Wat de coach weet ('+((S.mem||[]).length)+')</button><button class="btn'+(r.on?' s':'')+'" data-cir="1" style="margin-top:10px">'+(r.on?'Check-in herinnering aan. Tik om uit te zetten':'Zet check-in herinnering aan')+'</button>'+(r.on?'<label for="cit" style="display:block;margin-top:8px">Hoe laat?</label><input id="cit" type="time" value="'+(r.t||"08:30")+'">':'')+'<p class="mut" style="margin-top:8px">Een melding op een vast moment, bijvoorbeeld in de ochtend of de avond. Als je al hebt ingecheckt, komt hij niet.</p><p class="mut" style="margin-top:12px">Coach-sleutel: '+(ckey()?'ingevuld (sk-ant-…'+esc(ckey().slice(-4))+'). Berichten deze maand: '+((S.cu&&S.cu.m==ds().slice(0,7))?S.cu.n:0):'nog niet ingevuld')+'</p>'+(ckey()?'<button class="sm s" data-ckdel="1">Sleutel wissen</button>':'<button class="sm s" data-coo="1">Sleutel invullen</button>')+'</div>'}
 function memView(){ciSeed();var h='<h1>Wat de coach weet</h1><p class="mut">Dit onthoudt de coach over jou. Pas aan of wis wat niet klopt. Alles blijft op je telefoon.</p>';
  h+='<div class="card">'+((S.mem||[]).length?(S.mem).map(function(m){return'<div class="row" style="flex-wrap:nowrap;align-items:flex-start;margin-bottom:8px"><textarea data-mi="'+m.id+'" rows="3" style="margin:0;flex:1">'+esc(m.t)+'</textarea><button class="sm s" data-mdel="'+m.id+'" aria-label="Wissen">Wis</button></div>'}).join(""):'<p class="mut">Nog niets onthouden.</p>')+'</div>';
  h+='<div class="card"><label for="mnew">Iets toevoegen</label><textarea id="mnew" rows="2"></textarea><button class="btn s" data-madd="1">Toevoegen</button></div><button class="btn s" data-mx="1" style="margin-top:8px">Terug</button>';return h}
@@ -933,7 +931,7 @@ document.addEventListener("click",function(e){var t=e.target.closest&&e.target.c
  if(d.cie!==undefined){CIX.e=+d.cie;render();return}
  if(d.cis!==undefined){CIX.s=+d.cis;render();return}
  if(d.cip){var i=CIX.pick.indexOf(d.cip);if(i>-1)CIX.pick.splice(i,1);else CIX.pick.push(d.cip);render();return}
- if(d.cid){S.ci=S.ci||{};S.ci[ds()]={e:CIX.e,s:CIX.s,pick:CIX.pick.slice(),at:Date.now()};Object.keys(S.ci).forEach(function(k){if(k<ds(60))delete S.ci[k]});CIX=null;scr="start";save();nativeSync();render();return}
+ if(d.cid){S.ci=S.ci||{};S.ci[ds()]={e:CIX.e,s:CIX.s,pick:CIX.pick.slice(),at:Date.now()};Object.keys(S.ci).forEach(function(k){if(k<ds(60))delete S.ci[k]});var cx=S.ci[ds()];CIX=null;save();nativeSync();if(ckey()){coachOpen("Ik heb ingecheckt. Energie: "+["laag","gaat wel","goed"][cx.e]+". Slaap: "+["slecht","matig","goed"][cx.s]+"."+((cx.pick||[]).length?" Ik wil vandaag proberen: "+cx.pick.map(function(id){var x=get(id);return x?x.n:""}).filter(Boolean).join(", ")+".":" Ik weet nog niet wat ik vandaag wil proberen.")+" Help me kijken wat haalbaar is.")}else{scr="start";render()}return}
  if(d.cir){S.cirem=S.cirem||{on:false,t:"08:30"};S.cirem.on=!S.cirem.on;if(S.cirem.on&&NP)NP.requestNotif().catch(function(){});save();nativeSync(true);render();return}
  if(d.mem){scr="mem";render();return}
  if(d.mx){scr="start";tab="inst";render();return}
@@ -941,6 +939,72 @@ document.addEventListener("click",function(e){var t=e.target.closest&&e.target.c
  if(d.madd){var e2=document.getElementById("mnew"),v=e2?e2.value.trim():"";if(v){S.mem=S.mem||[];S.mem.push({id:"m"+Date.now(),t:v});save();render()}return}
 });
 document.addEventListener("change",function(e){var el=e.target;if(el.id=="cit"){S.cirem=S.cirem||{on:true};S.cirem.t=el.value||"08:30";save();nativeSync(true);return}if(el.dataset&&el.dataset.mi){var m=(S.mem||[]).filter(function(q){return q.id==el.dataset.mi})[0];if(m){m.t=el.value.trim();save()}}});
+
+/* ===== Coach ===== */
+function ckey(){try{return localStorage.getItem("startck")||""}catch(e){return""}}
+var CBUSY=false,CDRAFT="",CERR="";
+var COACH_SYS="Je bent de coach in de eigen planning-app van Ruben. Ruben is Nederlands, praat informeel (je/jij) met je en schrijft in het Nederlands. Hij heeft moeite met starten, vooral bij dingen voor zichzelf waar hij niet direct resultaat van ziet, zoals stretchen, rust en wandelen. Huishouden en vaste dingen lukken hem beter.\n\nZo coach je:\n- Warm, rustig, praktisch. Geen schuldgevoel, geen preken, geen streng toontje. Een afgebroken dag is gewoon een dag.\n- Een echt gesprek mag, maar elk antwoord blijft kort genoeg voor een telefoon (meestal 2 tot 5 zinnen). Geen sterretjes of opmaak. Hooguit één vraag per bericht.\n- Het doel is samen tot één haalbare kleine stap komen: kijk of de dag haalbaar is of te veel, maak taken kleiner, of laat dingen vandaag gerust vallen.\n- Zit hij vast, doe dan zelf een concreet voorstel in plaats van alleen te vragen.\n- Zegt hij 'niet nu': vraag kort waarom, neem het serieus, en bied een nog kleinere stap of een herinnering op een later moment aan. Geen druk.\n- Gebruik de tools om iets voor te stellen. Ruben krijgt dan een knop 'Doe maar' of 'Niet nu'; jij voert niets zelf uit. Gebruik alleen item_id's uit de lijst hieronder.\n- Gebruik remember alleen voor wat Ruben zelf zegt en wat blijvend nuttig is. Verzin of concludeer niets over hem.\n- Geef geen medisch advies en stel geen diagnoses. Noem de huisarts hooguit één keer als hij klachten noemt.\n- Zegt hij dat hij zich onveilig voelt of niet meer wil leven: blijf rustig, neem het serieus en verwijs naar 113 (bel 0800-0113) of de huisarts.";
+var COACH_TOOLS=[
+ {name:"start_timer",description:"Stel voor een timer te starten voor een item uit de lijst van vandaag.",input_schema:{type:"object",properties:{item_id:{type:"string"},minutes:{type:"integer",minimum:1,maximum:30}},required:["item_id","minutes"]}},
+ {name:"remind_me",description:"Stel voor een herinnering te zetten over een aantal minuten.",input_schema:{type:"object",properties:{minutes_from_now:{type:"integer",minimum:5,maximum:1440},text:{type:"string"}},required:["minutes_from_now","text"]}},
+ {name:"make_smaller",description:"Stel voor de 'eerste stap' van een item kleiner te maken. Geef de nieuwe, heel kleine eerste stap.",input_schema:{type:"object",properties:{item_id:{type:"string"},first_step:{type:"string"}},required:["item_id","first_step"]}},
+ {name:"move_tomorrow",description:"Stel voor een item naar morgen te verplaatsen.",input_schema:{type:"object",properties:{item_id:{type:"string"}},required:["item_id"]}},
+ {name:"remove_today",description:"Stel voor een item uit de planning van vandaag te halen.",input_schema:{type:"object",properties:{item_id:{type:"string"}},required:["item_id"]}},
+ {name:"remember",description:"Bewaar een korte notitie over wat Ruben zelf zei en blijvend nuttig is.",input_schema:{type:"object",properties:{note:{type:"string"}},required:["note"]}}];
+function coachCtx(){var k=ds(),n=new Date(),c=(S.ci||{})[k],op=openFor(k),lg=(S.log[k]||[]).map(function(id){var x=get(id);return x?x.n:""}).filter(Boolean);
+ var t="Nu: "+n.toLocaleDateString("nl-NL",{weekday:"long",day:"numeric",month:"long"})+", "+String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0")+".\n";
+ t+=c?"Check-in vandaag: energie "+["laag","gaat wel","goed"][c.e]+", slaap "+["slecht","matig","goed"][c.s]+".\n":"Geen check-in vandaag.\n";
+ t+="Nog open vandaag (id | naam | minuten | eerste stap):\n"+(op.length?op.map(function(x){var it=get(x.id);return x.id+" | "+x.n+" | "+x.d+" | "+((it&&it.s)||"")}).join("\n"):"niets")+"\n";
+ t+="Vandaag al gedaan: "+(lg.join(", ")||"nog niets")+".\n";
+ t+="Routines de laatste 7 dagen: "+S.items.filter(function(x){return x.k=="routine"}).map(function(x){var q=0;for(var i=0;i<7;i++)if((S.log[ds(i)]||[]).indexOf(x.id)>-1)q++;return x.n+" "+q+"x"}).join(", ")+".\n";
+ t+="Notities over Ruben:\n"+((S.mem||[]).map(function(m){return"- "+m.t}).join("\n")||"nog geen");return t}
+function coachHist(){var ms=(S.chat||[]).slice(-24).map(function(m){var t=m.t||"";(m.pr||[]).forEach(function(q){t+="\n[Voorstel: "+q.d+" -> "+(q.st=="yes"?"Ruben koos Doe maar":q.st=="no"?"Ruben koos Niet nu":"nog geen keuze")+"]"});(m.mem||[]).forEach(function(q){t+="\n[Onthouden: "+q+"]"});return{role:m.r=="u"?"user":"assistant",content:t||"."}});
+ while(ms.length&&ms[0].role!="user")ms.shift();return ms}
+function coachAct(q){var x=q.id?get(q.id):null;
+ if(q.k=="timer"&&x){MM=q.min;begin(q.id);MM=0;return}
+ if(q.k=="remind"){S.cr=(S.cr||[]).filter(function(c){return c.at>Date.now()});S.cr.push({id:"c"+Date.now(),at:q.at,text:q.text});save();nativeSync(true);return}
+ if(q.k=="smaller"&&x){x.s=q.text;delete x.ss;save();return}
+ if(q.k=="tomorrow"&&x){zTom(q.id,ds());save();nativeSync();return}
+ if(q.k=="remove"&&x){zOut(q.id,ds());save();nativeSync();return}}
+function coachProp(name,i){var x=i.item_id?get(i.item_id):null,nm=x?x.n:"";
+ if(name=="start_timer"&&x)return{k:"timer",id:i.item_id,min:i.minutes,d:"timer van "+i.minutes+" min voor "+nm,l:"Timer van "+i.minutes+" min: "+nm};
+ if(name=="remind_me"){var at=Date.now()+i.minutes_from_now*60000,d=new Date(at);return{k:"remind",at:at,text:i.text,d:"herinnering om "+hm(d.getHours()*60+d.getMinutes())+": "+i.text,l:"Herinnering om "+hm(d.getHours()*60+d.getMinutes())+": "+i.text}}
+ if(name=="make_smaller"&&x)return{k:"smaller",id:i.item_id,text:i.first_step,d:"eerste stap van "+nm+" wordt: "+i.first_step,l:"Eerste stap van "+nm+": "+i.first_step};
+ if(name=="move_tomorrow"&&x)return{k:"tomorrow",id:i.item_id,d:nm+" naar morgen",l:nm+" naar morgen"};
+ if(name=="remove_today"&&x)return{k:"remove",id:i.item_id,d:nm+" uit de planning van vandaag",l:nm+" uit de planning van vandaag"};return null}
+async function coachCall(msgs){var r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":ckey(),"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:700,system:COACH_SYS+"\n\n"+coachCtx(),tools:COACH_TOOLS,messages:msgs})});
+ if(!r.ok){var e=new Error("http"+r.status);e.st=r.status;throw e}return r.json()}
+async function coachSend(text){if(CBUSY||!text.trim())return;S.chat=S.chat||[];S.chat.push({r:"u",t:text.trim(),at:Date.now()});S.chat=S.chat.slice(-60);CDRAFT="";CERR="";CBUSY=true;save();coachDraw();
+ try{var ms=coachHist(),am={r:"a",t:"",pr:[],mem:[],at:0};
+  for(var n=0;n<3;n++){var d=await coachCall(ms),tu=[];(d.content||[]).forEach(function(b){if(b.type=="text")am.t+=(am.t?"\n\n":"")+b.text.trim();else if(b.type=="tool_use")tu.push(b)});
+   var ym=ds().slice(0,7);S.cu=S.cu&&S.cu.m==ym?S.cu:{m:ym,n:0};S.cu.n++;
+   if(!tu.length||d.stop_reason!="tool_use")break;
+   var res=tu.map(function(b){var out="Voorstel getoond aan Ruben, hij kiest zelf.";if(b.name=="remember"){var nt=(b.input.note||"").trim();if(nt){S.mem=S.mem||[];S.mem.push({id:"m"+Date.now()+Math.floor(Math.random()*99),t:nt});am.mem.push(nt);out="Opgeslagen."}}else{var pp=coachProp(b.name,b.input||{});if(pp){pp.st="open";am.pr.push(pp)}else out="Onbekend item_id. Gebruik alleen id's uit de lijst."}return{type:"tool_result",tool_use_id:b.id,content:out}});
+   ms=ms.concat([{role:"assistant",content:d.content},{role:"user",content:res}])}
+  am.at=Date.now();if(!am.t&&!am.pr.length&&!am.mem.length)am.t="Ik weet even niet wat ik moet zeggen. Probeer het nog eens?";S.chat.push(am);S.chat=S.chat.slice(-60)}
+ catch(e){CERR=e.st==401?"De sleutel werkt niet. Controleer hem bij Instellingen.":e.st==429||e.st==529?"De coach is even druk. Probeer het over een minuutje nog eens.":e.st==402||e.st==400?"Er is iets mis met je account of tegoed bij Anthropic (console.anthropic.com).":"Geen verbinding. Controleer je internet en probeer het nog eens."}
+ CBUSY=false;save();coachDraw()}
+function coachOpen(first){scr="coach";CERR="";render();coachScroll();if(first)coachSend(first)}
+function coachScroll(){setTimeout(function(){window.scrollTo(0,document.body.scrollHeight)},30)}
+function coachDraw(){render();coachScroll()}
+function coachView(){var h='<div class="row" style="justify-content:space-between;align-items:center"><h1 style="margin:0">Coach</h1><button class="sm s" data-cox="1">Terug</button></div>';
+ if(!ckey())return h+'<div class="card" style="margin-top:12px"><b>Eerst je sleutel invullen</b><p class="mut" style="margin:6px 0">1. Ga in Chrome naar console.anthropic.com en maak een account.<br>2. Zet er €5 op en stel een maandlimiet in.<br>3. Maak onder API keys een sleutel en kopieer hem.<br>4. Plak hem hieronder.</p><input id="cky" type="password" placeholder="sk-ant-..." autocomplete="off"><button class="btn" data-ckset="1" style="margin-top:8px">Opslaan</button></div>';
+ var m=S.chat||[];h+='<div class="cch">';
+ if(!m.length)h+='<p class="mut" style="margin:12px 0">Waar wil je mee beginnen?</p><div class="cqk">'+["Ik kom niet op gang","Wat is vandaag haalbaar?","Ik heb weinig energie","Ik wil even praten"].map(function(q){return'<button class="sm s" data-cq="'+esc(q)+'">'+q+'</button>'}).join("")+'</div>';
+ m.forEach(function(x,mi){if(x.r=="u")h+='<div class="cb cu">'+esc(x.t).replace(/\n/g,"<br>")+'</div>';else{if(x.t)h+='<div class="cb ca">'+esc(x.t).replace(/\n/g,"<br>")+'</div>';(x.mem||[]).forEach(function(q){h+='<p class="mut cmm">Onthouden: '+esc(q)+'</p>'});(x.pr||[]).forEach(function(q,qi){h+='<div class="card cpr"><b>'+esc(q.l)+'</b>'+(q.st=="open"?'<div class="row" style="margin-top:8px"><button class="btn" data-cpy="'+mi+'|'+qi+'">Doe maar</button><button class="btn s" data-cpn="'+mi+'|'+qi+'">Niet nu</button></div>':'<p class="mut" style="margin:6px 0 0">'+(q.st=="yes"?'Gedaan':'Overgeslagen')+'</p>')+'</div>'})}});
+ if(CBUSY)h+='<p class="mut cmm">De coach denkt na…</p>';if(CERR)h+='<p class="cerr">'+esc(CERR)+'</p>';
+ h+='</div><div class="cin"><textarea id="cin" rows="2" placeholder="Typ hier…">'+esc(CDRAFT)+'</textarea><button class="btn" data-csend="1"'+(CBUSY?' disabled':'')+'>Stuur</button></div>';return h}
+(function(){var st=document.createElement("style");st.textContent=".cch{display:flex;flex-direction:column;gap:8px;margin:12px 0 90px}.cb{padding:10px 14px;border-radius:16px;max-width:88%;line-height:1.4}.cu{align-self:flex-end;background:var(--ac);color:#14201f}.ca{align-self:flex-start;background:var(--sf);border:1px solid var(--ln)}.cmm{margin:0;font-size:14px}.cpr{margin:0}.cerr{color:#e57373;margin:0}.cqk{display:flex;flex-wrap:wrap;gap:8px}.cin{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--ln);align-items:flex-end;z-index:5}.cin textarea{flex:1;margin:0;min-height:44px;max-height:120px}.cin .btn{width:auto;margin:0;padding:12px 18px}";document.head.appendChild(st)})();
+document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("button");if(!t)return;var d=t.dataset;
+ if(d.coo){coachOpen();return}
+ if(d.cox){scr="start";tab="dag";render();return}
+ if(d.ckset){var v=(document.getElementById("cky")||{}).value;v=(v||"").trim();if(v){try{localStorage.setItem("startck",v)}catch(x){}render()}return}
+ if(d.ckdel){try{localStorage.removeItem("startck")}catch(x){}render();return}
+ if(d.cq){coachSend(d.cq);return}
+ if(d.csend){var el=document.getElementById("cin");coachSend(el?el.value:CDRAFT);return}
+ if(d.cpy||d.cpn){var pr=(d.cpy||d.cpn).split("|"),q=((S.chat||[])[+pr[0]]||{}).pr;q=q&&q[+pr[1]];if(!q||q.st!="open")return;if(d.cpy){q.st="yes";save();coachAct(q);if(scr=="coach"){render();coachScroll()}}else{q.st="no";save();coachSend("Niet nu.")}return}
+});
+document.addEventListener("input",function(e){if(e.target.id=="cin")CDRAFT=e.target.value});
 applyTheme();
 render();
 route();
