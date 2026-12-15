@@ -1004,7 +1004,7 @@ function coachProp(name,i){var x=i.item_id?get(i.item_id):null,nm=x?x.n:"";
  if(name=="move_tomorrow"&&x)return{k:"tomorrow",id:i.item_id,d:nm+" naar morgen",l:nm+" naar morgen"};
  if(name=="remove_today"&&x)return{k:"remove",id:i.item_id,d:nm+" uit de planning van vandaag",l:nm+" uit de planning van vandaag"};return null}
 async function coachCall(msgs){var r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":ckey(),"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:"claude-sonnet-5-5",max_tokens:700,system:COACH_SYS+"\n\n"+coachCtx(),tools:COACH_TOOLS,messages:msgs})});
- if(!r.ok){var e=new Error("http"+r.status);e.st=r.status;throw e}return r.json()}
+ if(!r.ok){var e=new Error("http"+r.status);e.st=r.status;try{var eb=await r.json();e.msg=(eb.error&&eb.error.message)||""}catch(x){e.msg=""}throw e}return r.json()}
 async function coachSend(text,hid){if(CBUSY||!text.trim())return;S.chat=S.chat||[];S.chat.push(hid?{r:"u",t:text.trim(),at:Date.now(),h:1}:{r:"u",t:text.trim(),at:Date.now()});S.chat=S.chat.slice(-60);CDRAFT="";CERR="";CBUSY=true;save();coachDraw();
  try{var ms=coachHist(),am={r:"a",t:"",pr:[],mem:[],at:0};
   for(var n=0;n<3;n++){var d=await coachCall(ms),tu=[];(d.content||[]).forEach(function(b){if(b.type=="text")am.t+=(am.t?"\n\n":"")+b.text.trim();else if(b.type=="tool_use")tu.push(b)});
@@ -1013,7 +1013,7 @@ async function coachSend(text,hid){if(CBUSY||!text.trim())return;S.chat=S.chat||
    var res=tu.map(function(b){var out="Voorstel getoond aan Ruben, hij kiest zelf.";if(b.name=="remember"){var nt=(b.input.note||"").trim();if(nt){S.mem=S.mem||[];S.mem.push({id:"m"+Date.now()+Math.floor(Math.random()*99),t:nt});am.mem.push(nt);out="Opgeslagen."}}else{var pp=coachProp(b.name,b.input||{});if(pp){pp.st="open";am.pr.push(pp)}else out="Onbekend item_id. Gebruik alleen id's uit de lijst."}return{type:"tool_result",tool_use_id:b.id,content:out}});
    ms=ms.concat([{role:"assistant",content:d.content},{role:"user",content:res}])}
   am.at=Date.now();if(!am.t&&!am.pr.length&&!am.mem.length)am.t="Ik weet even niet wat ik moet zeggen. Probeer het nog eens?";S.chat.push(am);S.chat=S.chat.slice(-60)}
- catch(e){CERR=e.st==401?"De sleutel werkt niet. Controleer hem bij Instellingen.":e.st==429||e.st==529?"De coach is even druk. Probeer het over een minuutje nog eens.":e.st==402||e.st==400?"Er is iets mis met je account of tegoed bij Anthropic (console.anthropic.com).":"Geen verbinding. Controleer je internet en probeer het nog eens."}
+ catch(e){CERR=e.st==401?"De sleutel werkt niet. Controleer hem bij Instellingen.":e.st==429||e.st==529?"De coach is even druk. Probeer het over een minuutje nog eens.":(e.st==402||e.st==400)?(/credit|balance|billing/i.test(e.msg||"")?"Je tegoed bij Anthropic is op. Zet er wat bij via console.anthropic.com, bij Billing.":"De coach kreeg een foutmelding"+(e.msg?": "+e.msg.slice(0,300):" (status "+e.st+")")+"."):"Geen verbinding. Controleer je internet en probeer het nog eens."}
  CBUSY=false;save();coachDraw()}
 function coachOpen(first){if(ckey()){var vis=(S.chat||[]).filter(function(m){return !m.h});if(vis.length){var lm=S.chat[S.chat.length-1];S.prev={at:lm.at||Date.now(),m:S.chat.slice(-10)}}S.chat=[];save()}scr="coach";CERR="";render();coachScroll();if(ckey()){if(first)coachSend(first);else coachSend("[START] Ruben opent de coach.",true)}}
 function coachScroll(){setTimeout(function(){window.scrollTo(0,document.body.scrollHeight)},30)}
