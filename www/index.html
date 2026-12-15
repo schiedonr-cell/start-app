@@ -257,8 +257,8 @@ function swapEx(id){var pl=S.plan[ds()]||[],e=pl.filter(function(q){return q.id=
  if(!c){S.plan[ds()]=pl.filter(function(q){return q.id!=id});var q0=sch();delete q0[id];NOTE="Er is geen ander klusje dat nu past. Dit klusje is uit je dag gehaald.";save();return}
  var q=sch();if(q[id]!==undefined){q[c.id]=q[id];delete q[id]}e.id=c.id;save()}
 var LT=null,WK=0,WSL=-1,WST=0,HW=64;
-var TB=[["dag","Dag","sun"],["week","Week","weekv"],["taken","Taken","check"],["routines","Routines","sync"],["huis","Huishouden","home"],["inbox","Inbox","inbox"],["notes","Notities","doc"],["jr","Dagboek","book"],["inst","Instellingen","sliders"]];
-var PG={week:function(){return weekView()},taken:function(){return taken()},routines:function(){return routines()},huis:function(){return huis()},inbox:function(){return postvak()},notes:function(){return postvak()},jr:function(){return postvak()},inst:function(){return inst()}};
+var TB=[["dag","Dag","sun"],["week","Week","weekv"],["taken","Taken","check"],["routines","Routines","sync"],["coach","Coach","chat"],["huis","Huishouden","home"],["inbox","Inbox","inbox"],["notes","Notities","doc"],["jr","Dagboek","book"],["inst","Instellingen","sliders"]];
+var PG={week:function(){return weekView()},taken:function(){return taken()},routines:function(){return routines()},coach:function(){return coachTab()},huis:function(){return huis()},inbox:function(){return postvak()},notes:function(){return postvak()},jr:function(){return postvak()},inst:function(){return inst()}};
 function dstr(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function addDays(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x}
 function mon(o){var d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)+7*(o||0));return d}
@@ -480,6 +480,7 @@ IC.inbox='<path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 15v4a2 2 0 0 0 2 2h12a
 IC.focus='<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>';
 IC.book='<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/>';
 IC.weekv='<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18"/>';
+IC.chat='<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>';
 function ic(n,sz){sz=sz||18;return'<svg class="ic" viewBox="0 0 24 24" width="'+sz+'" height="'+sz+'" aria-hidden="true">'+(IC[n]||"")+'</svg>'}
 function iconFor(x){if(x.k=="taak")return"check";if(x.k=="routine")return"sync";return"home"}
 var PRS={
@@ -501,7 +502,7 @@ function themeCard(){var th=S.th||{p:"auto"},sel=th.p||"auto";
  return h+'</div><label for="acc" style="display:block;margin-top:14px">Hoofdkleur (knoppen en accenten)</label><div class="row" style="flex-wrap:nowrap;align-items:center"><input id="acc" type="color" value="'+(th.ac||(PRS[sel]&&PRS[sel].ac)||"#e8b65c")+'" style="width:70px;height:48px;padding:4px;margin:0"><button class="sm s" data-thr="1">Standaardkleur terug</button></div></div>'}
 function rowH(x,i){return'<div class="ap"><span><b>'+ic(iconFor(x),16)+' '+esc(x.n)+'</b><br><span class="mut">'+(x.iv?ivTxt(x.iv):(x.mm||[]).join(" / ")+' min')+' · '+["kleine klus","middelgrote klus","grote klus"][x.l]+'</span></span><button class="x" data-ed="'+x.id+'" aria-label="Bewerk">✎</button><button class="x" data-del="'+i+'" aria-label="Verwijder">✕</button></div>'}
 function routines(){
- var h='<h1>Routines</h1>'+habitCard();
+ var h='<h1>Routines</h1>'+weekGoalCard()+goalCard()+'<button class="btn s" data-gl="1" style="margin:10px 0">Mijn doelen ('+((S.goals||[]).length)+')</button>'+habitCard();
  var R="";S.items.forEach(function(x,i){if(x.k=="routine")R+=rowH(x,i)});
  h+='<h2>Mijn routines</h2><div class="card">'+(R||'<p class="mut">Nog geen routines.</p>')+'</div>';
  h+='<details class="card"><summary>Nieuwe routine</summary><label for="rn">Naam</label><input id="rn"><label for="rmn">Minuten (normale energie)</label><input id="rmn" type="number" value="10"><label for="rp">Dagdeel</label><select id="rp"><option value="0">Ochtend</option><option value="1" selected>Middag</option><option value="2">Avond</option></select><button class="btn" data-addr="1">Toevoegen</button></details>';
@@ -576,7 +577,7 @@ function nativeCard(){var h='<h2>Agenda, herinneringen en widget</h2><div class=
 function widgetCard(){if(!NP)return"";var w=wsv();return'<h2>Widget-uiterlijk</h2><div class="card"><p class="mut">Pas de widget aan, bijvoorbeeld als je achtergrond verandert.</p><label for="wal" style="display:block;margin-top:8px">Doorzichtigheid van de achtergrond: <b id="walv">'+w.al+'%</b> (0 = helemaal doorzichtig, 100 = vol)</label><input id="wal" type="range" min="0" max="100" value="'+w.al+'" style="padding:0"><div class="row" style="flex-wrap:nowrap;align-items:center;margin-top:6px"><label for="wbg" style="flex:1">Achtergrond</label><input id="wbg" type="color" value="'+w.bg+'" style="width:70px;height:44px;padding:4px;margin:0"></div><div class="row" style="flex-wrap:nowrap;align-items:center"><label for="wtx" style="flex:1">Tekst</label><input id="wtx" type="color" value="'+w.tx+'" style="width:70px;height:44px;padding:4px;margin:0"></div><div class="row" style="flex-wrap:nowrap;align-items:center"><label for="wac" style="flex:1">Accent (streepjes en knoppen)</label><input id="wac" type="color" value="'+w.ac+'" style="width:70px;height:44px;padding:4px;margin:0"></div><div class="row" style="margin-top:10px"><button class="sm" data-wpre="gold">Goud-zwart</button><button class="sm s" data-wpre="dark">Donker</button><button class="sm s" data-wpre="light">Licht</button><button class="sm s" data-wrs="1">Standaard</button></div></div>'}
 function dataCard(){return'<h2>Gegevens</h2><div class="card"><p class="mut">Back-up of overzetten naar de app of een andere telefoon. Kopieer de tekst en plak hem in de andere versie.</p><button class="btn s" data-cpy="1" style="margin-top:8px">Kopieer al mijn gegevens</button><label for="imp" style="display:block;margin-top:12px">Gegevens plakken (vervangt alles in deze versie)</label><textarea id="imp" class="cpb" placeholder="Plak hier"></textarea><button class="btn s" data-imp="1">Gegevens terugzetten</button>'+(IMSG?'<p class="mut" style="margin-top:8px">'+esc(IMSG)+'</p>':'')+'</div>'}
 function inst(){
- return'<h1>Instellingen</h1><h2>Rustsignaal</h2><div class="card"><label for="cp">Na hoeveel minuten doen op één dag zeg ik: rust nu?</label><input id="cp" type="number" value="'+(S.cap||90)+'"><button class="btn s" data-cp="1">Opslaan</button></div>'+ccCard()+coachCard()+nativeCard()+widgetCard()+dataCard()+themeCard()}
+ return'<h1>Instellingen</h1><h2>Rustsignaal</h2><div class="card"><label for="cp">Na hoeveel minuten doen op één dag zeg ik: rust nu?</label><input id="cp" type="number" value="'+(S.cap||90)+'"><button class="btn s" data-cp="1">Opslaan</button></div>'+ccCard()+nativeCard()+widgetCard()+dataCard()+themeCard()}
 function moveHuis(x,fd,dd,m){if(dd<ds()){NOTE="Je kunt een klusje niet naar het verleden slepen.";return}var pl=S.plan[dd]=S.plan[dd]||[];if(!pl.some(function(q){return q.id==x.id})){var u=pl.reduce(function(a,q){return a+wt(get(q.id))},0);if(fd&&S.plan[fd])S.plan[fd]=S.plan[fd].filter(function(q){return q.id!=x.id});if(fd&&S.sched&&S.sched[fd])delete S.sched[fd][x.id];pl.push({id:x.id,p:1})}if(m!=null){S.sched=S.sched||{};(S.sched[dd]=S.sched[dd]||{})[x.id]=m}save()}
 document.addEventListener("pointerdown",function(e){var h=e.target.closest&&e.target.closest("[data-dh]");if(!h)return;e.preventDefault();DRAG=true;
  var pr=h.dataset.dh.split("|"),x=get(pr[0]),fd=pr[1]||null;if(!x)return;var g=document.createElement("div");g.className="gh";g.textContent=x.n;document.body.appendChild(g);
@@ -906,19 +907,18 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden){if(
 /* ===== Check-in, coach-geheugen, stippen ===== */
 var CIX=null;
 function ciSeed(){if(S.memv)return;S.memv=1;S.mem=S.mem||[];[["Honden uitlaten, 4 keer per dag, is vast en moet. Dat is geen ontspannen wandeling voor mij."],["Keuken opruimen na het avondeten en een check voor het slapen gaan lukt goed."],["Dingen voor mezelf starten is moeilijk, ook als ze klein zijn. Direct resultaat zien helpt."]].forEach(function(a,i){S.mem.push({id:"m"+Date.now()+i,t:a[0]})});save()}
-function ciCard(){return weekGoalCard()+goalCard()+'<div class="card" style="margin-top:10px"><b>Coach</b><p class="mut" style="margin:4px 0 8px">Kom je niet op gang, of is het te veel? Praat er even over.</p><button class="btn" data-coo="1">Praat met je coach</button><button class="btn s" data-gl="1" style="margin-top:8px">Mijn doelen'+((S.goals||[]).length?' ('+(S.goals||[]).length+')':'')+'</button></div>'}
+function ciCard(){var c=(S.ci||{})[ds()];if(!c)return'<div class="card" style="margin-top:10px;background:var(--ac);color:#14201f;border-color:transparent"><b style="font-size:19px">Dagelijkse check-in</b><p style="margin:4px 0 12px;color:#14201f">Hoe gaat het vandaag? Het duurt een minuut.</p><button class="btn" data-cio="1" style="background:#14201f;color:var(--ac)">Check in</button></div>';return'<div class="card" style="margin-top:10px"><b>Ingecheckt vandaag</b><p class="mut" style="margin:4px 0 8px">Energie: '+["laag","gaat wel","goed"][c.e]+'. Slaap: '+["slecht","matig","goed"][c.s]+'.</p><button class="sm s" data-cio="1">Aanpassen</button></div>'}
 function ciView(){CIX=CIX||{e:null,s:null,pick:[]};var k=ds(),op=openFor(k);
  var ch=function(key,lab){return'<div class="chips" style="margin-top:8px">'+lab.map(function(l,i){return'<button data-ci'+key+'="'+i+'" style="--c:var(--ac)" aria-pressed="'+(CIX[key]===i)+'">'+l+'</button>'}).join("")+'</div>'};
  var h='<h1>Check-in</h1><p class="mut">Er is geen goed of fout. We kijken wat er vandaag past.</p>';
  h+='<div class="card"><b>Hoe is je energie?</b>'+ch("e",["Laag","Gaat wel","Goed"])+'<b style="display:block;margin-top:14px">Hoe heb je geslapen?</b>'+ch("s",["Slecht","Matig","Goed"])+'</div>';
- h+='<div class="card"><b>Wat wil je vandaag proberen?</b><p class="mut" style="margin:4px 0 8px">'+(CIX.e===0?'Bij weinig energie is één ding ook genoeg.':'Kies wat past. Meer of minder mag.')+'</p>';
- h+=op.length?op.map(function(x){var on=CIX.pick.indexOf(x.id)>-1;return'<button class="btn'+(on?'':' s')+'" data-cip="'+x.id+'" style="margin-top:6px;text-align:left">'+(on?'✓ ':'')+esc(x.n)+'</button>'}).join(""):'<p class="mut">Er staat niets open voor vandaag.</p>';
- h+='</div><button class="btn" data-cid="1">Klaar</button><button class="btn s" data-cix="1" style="margin-top:8px">Nu niet</button>'+weekCard();
+ h+='<button class="btn" data-cid="1"'+(CIX.e===null||CIX.s===null?' disabled':'')+'>Klaar</button><button class="btn s" data-cix="1" style="margin-top:8px">Nu niet</button>'+weekCard();
  return h}
 function ciOpen(){var c=(S.ci||{})[ds()];CIX=c?{e:c.e,s:c.s,pick:(c.pick||[]).slice()}:{e:null,s:null,pick:[]};scr="ci";render()}
 function ciRem(days,its){var now0=Date.now();(S.cr||[]).forEach(function(c){if(c.at>now0)its.push({id:hsh("cr"+c.id),title:"Coach",text:c.text,at:c.at})});goalRem(days,its);var r=S.cirem;if(!r||!r.on)return;var now=Date.now(),tm=tmin(r.t||"08:30");days.forEach(function(k){if(S.ci&&S.ci[k])return;var at=evMs(k,tm);if(at>now)its.push({id:hsh("ci"+k),title:"Coach",text:"Even praten over wat vandaag past?",at:at})})}
-function coachCard(){ciSeed();var r=S.cirem||{on:false,t:"08:30"};
- return'<h2>Coach</h2><div class="card"><button class="btn s" data-gl="1" style="margin-bottom:10px">Mijn doelen ('+((S.goals||[]).length)+')</button><button class="btn s" data-mem="1">Wat de coach weet ('+((S.mem||[]).length)+')</button><button class="btn'+(r.on?' s':'')+'" data-cir="1" style="margin-top:10px">'+(r.on?'Coach-herinnering aan. Tik om uit te zetten':'Zet coach-herinnering aan')+'</button>'+(r.on?'<label for="cit" style="display:block;margin-top:8px">Hoe laat?</label><input id="cit" type="time" value="'+(r.t||"08:30")+'">':'')+'<p class="mut" style="margin-top:8px">Een melding op een vast moment, bijvoorbeeld in de ochtend of de avond. Als je al hebt ingecheckt, komt hij niet.</p><p class="mut" style="margin-top:12px">Coach-sleutel: '+(ckey()?'ingevuld (sk-ant-…'+esc(ckey().slice(-4))+'). Berichten deze maand: '+((S.cu&&S.cu.m==ds().slice(0,7))?S.cu.n:0):'nog niet ingevuld')+'</p>'+(ckey()?'<button class="sm s" data-ckdel="1">Sleutel wissen</button>':'<button class="sm s" data-coo="1">Sleutel invullen</button>')+'</div>'}
+function coachTab(){ciSeed();return'<h1>Coach</h1><div class="card"><p style="margin:0 0 10px">Kom je niet op gang, of is het te veel? Praat er even over.</p><button class="btn" data-coo="1">Praat met je coach</button><button class="btn s" data-gl="1" style="margin-top:10px">Mijn doelen ('+((S.goals||[]).length)+')</button><button class="btn s" data-mem="1" style="margin-top:10px">Wat de coach weet ('+((S.mem||[]).length)+')</button></div>'+coachCard()}
+function coachCard(){var r=S.cirem||{on:false,t:"08:30"};
+ return'<h2>Herinnering en sleutel</h2><div class="card"><button class="btn'+(r.on?' s':'')+'" data-cir="1" style="margin-top:10px">'+(r.on?'Coach-herinnering aan. Tik om uit te zetten':'Zet coach-herinnering aan')+'</button>'+(r.on?'<label for="cit" style="display:block;margin-top:8px">Hoe laat?</label><input id="cit" type="time" value="'+(r.t||"08:30")+'">':'')+'<p class="mut" style="margin-top:8px">Een melding op een vast moment, bijvoorbeeld in de ochtend of de avond. Als je al hebt ingecheckt, komt hij niet.</p><p class="mut" style="margin-top:12px">Coach-sleutel: '+(ckey()?'ingevuld (sk-ant-…'+esc(ckey().slice(-4))+'). Berichten deze maand: '+((S.cu&&S.cu.m==ds().slice(0,7))?S.cu.n:0):'nog niet ingevuld')+'</p>'+(ckey()?'<button class="sm s" data-ckdel="1">Sleutel wissen</button>':'<button class="sm s" data-coo="1">Sleutel invullen</button>')+'</div>'}
 function memView(){ciSeed();var h='<h1>Wat de coach weet</h1><p class="mut">Dit onthoudt de coach over jou. Pas aan of wis wat niet klopt. Alles blijft op je telefoon.</p>';
  h+='<div class="card">'+((S.mem||[]).length?(S.mem).map(function(m){return'<div class="row" style="flex-wrap:nowrap;align-items:flex-start;margin-bottom:8px"><textarea data-mi="'+m.id+'" rows="3" style="margin:0;flex:1">'+esc(m.t)+'</textarea><button class="sm s" data-mdel="'+m.id+'" aria-label="Wissen">Wis</button></div>'}).join(""):'<p class="mut">Nog niets onthouden.</p>')+'</div>';
  h+='<div class="card"><label for="mnew">Iets toevoegen</label><textarea id="mnew" rows="2"></textarea><button class="btn s" data-madd="1">Toevoegen</button></div><button class="btn s" data-mx="1" style="margin-top:8px">Terug</button>';return h}
@@ -928,10 +928,10 @@ document.addEventListener("click",function(e){var t=e.target.closest&&e.target.c
  if(d.cie!==undefined){CIX.e=+d.cie;render();return}
  if(d.cis!==undefined){CIX.s=+d.cis;render();return}
  if(d.cip){var i=CIX.pick.indexOf(d.cip);if(i>-1)CIX.pick.splice(i,1);else CIX.pick.push(d.cip);render();return}
- if(d.cid){S.ci=S.ci||{};S.ci[ds()]={e:CIX.e,s:CIX.s,pick:CIX.pick.slice(),at:Date.now()};Object.keys(S.ci).forEach(function(k){if(k<ds(60))delete S.ci[k]});var cx=S.ci[ds()];CIX=null;save();nativeSync();if(ckey()){coachOpen("Ik heb ingecheckt. Energie: "+["laag","gaat wel","goed"][cx.e]+". Slaap: "+["slecht","matig","goed"][cx.s]+"."+((cx.pick||[]).length?" Ik wil vandaag proberen: "+cx.pick.map(function(id){var x=get(id);return x?x.n:""}).filter(Boolean).join(", ")+".":" Ik weet nog niet wat ik vandaag wil proberen.")+" Help me kijken wat haalbaar is.")}else{scr="start";render()}return}
+ if(d.cid){S.ci=S.ci||{};S.ci[ds()]={e:CIX.e,s:CIX.s,pick:CIX.pick.slice(),at:Date.now()};Object.keys(S.ci).forEach(function(k){if(k<ds(60))delete S.ci[k]});var cx=S.ci[ds()];CIX=null;save();nativeSync();if(ckey()){coachOpen("Ik heb ingecheckt. Energie: "+["laag","gaat wel","goed"][cx.e]+". Slaap: "+["slecht","matig","goed"][cx.s]+"."+" Help me kijken wat vandaag haalbaar is.")}else{scr="start";render()}return}
  if(d.cir){S.cirem=S.cirem||{on:false,t:"08:30"};S.cirem.on=!S.cirem.on;if(S.cirem.on&&NP)NP.requestNotif().catch(function(){});save();nativeSync(true);render();return}
  if(d.mem){scr="mem";render();return}
- if(d.mx){scr="start";tab="inst";render();return}
+ if(d.mx){scr="start";tab="coach";render();return}
  if(d.mdel){S.mem=(S.mem||[]).filter(function(m){return m.id!=d.mdel});save();render();return}
  if(d.madd){var e2=document.getElementById("mnew"),v=e2?e2.value.trim():"";if(v){S.mem=S.mem||[];S.mem.push({id:"m"+Date.now(),t:v});save();render()}return}
 });
@@ -1029,13 +1029,13 @@ function coachView(){var h='<div class="row" style="justify-content:space-betwee
 document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("button");if(!t)return;var d=t.dataset;
  if(d.coo){coachOpen();return}
  if(d.gl){scr="goals";render();window.scrollTo(0,0);return}
- if(d.gx){scr="start";tab="dag";render();return}
+ if(d.gx){scr="start";tab="coach";render();return}
  if(d.gwk){coachOpen("Het is zondag. Help me terugkijken op mijn doel van deze week.");return}
  if(d.gst){var g1=goalGet(d.gst);if(g1&&get(g1.hab)){MM=Math.min(2,g1.hm||2);begin(g1.hab);MM=0}return}
  if(d.gnew){coachOpen("Ik wil een doel bepalen. Help me stap voor stap.");return}
  if(d.gtalk){var g0=goalGet(d.gtalk);coachOpen("Ik wil praten over mijn doel: "+(g0?g0.t:"")+". Help me kijken hoe het gaat en wat ik kan bijstellen.");return}
  if(d.gdel){S.goals=(S.goals||[]).filter(function(g){return g.id!=d.gdel});save();nativeSync(true);render();return}
- if(d.cox){scr="start";tab="dag";render();return}
+ if(d.cox){scr="start";tab="coach";render();return}
  if(d.ckset){var v=(document.getElementById("cky")||{}).value;v=(v||"").trim();if(v){try{localStorage.setItem("startck",v)}catch(x){}coachOpen()}return}
  if(d.ckdel){try{localStorage.removeItem("startck")}catch(x){}render();return}
  if(d.cq){coachSend(d.cq);return}
