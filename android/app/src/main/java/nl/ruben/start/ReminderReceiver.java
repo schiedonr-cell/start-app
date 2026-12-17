@@ -147,7 +147,7 @@ public class ReminderReceiver extends BroadcastReceiver {
                 rv.setTextViewText(R.id.nt_title, nm2);
                 long base = android.os.SystemClock.elapsedRealtime() + (at - System.currentTimeMillis());
                 rv.setChronometerCountDown(R.id.nt_chr, true);
-                rv.setChronometer(R.id.nt_chr, base, null, true);
+                rv.setChronometer(R.id.nt_chr, base, "Nog %s", true);
                 b.setCustomContentView(rv);
                 b.setCustomBigContentView(rv);
                 b.setStyle(new NotificationCompat.DecoratedCustomViewStyle());

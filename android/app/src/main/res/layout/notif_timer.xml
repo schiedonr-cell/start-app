@@ -2,9 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:paddingTop="2dp"
-    android:paddingBottom="2dp">
+    android:orientation="vertical">
 
     <TextView
         android:id="@+id/nt_title"
@@ -12,22 +10,14 @@
         android:layout_height="wrap_content"
         android:maxLines="1"
         android:ellipsize="end"
-        android:textSize="14sp"
-        android:textStyle="bold"
-        android:textColor="?android:attr/textColorPrimary" />
+        android:textAppearance="@android:style/TextAppearance.Material.Notification.Title" />
 
     <Chronometer
         android:id="@+id/nt_chr"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textSize="40sp"
+        android:maxLines="1"
+        android:textSize="22sp"
         android:textStyle="bold"
-        android:textColor="?android:attr/textColorPrimary" />
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="minuten over"
-        android:textSize="12sp"
-        android:textColor="?android:attr/textColorSecondary" />
+        android:textAppearance="@android:style/TextAppearance.Material.Notification.Title" />
 </LinearLayout>
