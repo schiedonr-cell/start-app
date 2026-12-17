@@ -135,15 +135,27 @@ public class ReminderReceiver extends BroadcastReceiver {
                 .setContentTitle(nm2)
                 .setContentText("Timer loopt")
                 .setWhen(at)
-                .setShowWhen(true)
-                .setUsesChronometer(true)
-                .setChronometerCountDown(true)
+                .setShowWhen(false)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
                 .setCategory(NotificationCompat.CATEGORY_PROGRESS)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setContentIntent(openIntent(context, "focus", TIMER_ID + 3));
+            if (Build.VERSION.SDK_INT >= 24) {
+                android.widget.RemoteViews rv = new android.widget.RemoteViews(context.getPackageName(), R.layout.notif_timer);
+                rv.setTextViewText(R.id.nt_title, nm2);
+                long base = android.os.SystemClock.elapsedRealtime() + (at - System.currentTimeMillis());
+                rv.setChronometerCountDown(R.id.nt_chr, true);
+                rv.setChronometer(R.id.nt_chr, base, null, true);
+                b.setCustomContentView(rv);
+                b.setCustomBigContentView(rv);
+                b.setStyle(new NotificationCompat.DecoratedCustomViewStyle());
+            } else {
+                b.setUsesChronometer(true);
+                b.setChronometerCountDown(true);
+                b.setShowWhen(true);
+            }
             NotificationManagerCompat.from(context).notify(TIMER_ID, b.build());
         } catch (Exception e) {
             // zonder melding blijft de wekker gewoon werken
