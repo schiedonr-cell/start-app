@@ -34,6 +34,27 @@ public class ReminderReceiver extends BroadcastReceiver {
             }
             return;
         }
+        if ("follow".equals(intent.getStringExtra("type"))) {
+            int fn = intent.getIntExtra("fn", 1);
+            long since = intent.getLongExtra("since", 0);
+            SharedPreferences sp = context.getSharedPreferences(StartNativePlugin.PREFS, Context.MODE_PRIVATE);
+            if (sp.getLong("last_act", 0) > since) return;
+            java.util.Calendar c = java.util.Calendar.getInstance();
+            int mins = c.get(java.util.Calendar.HOUR_OF_DAY) * 60 + c.get(java.util.Calendar.MINUTE);
+            if (mins < 540 || mins > 1290) return;
+            try {
+                Intent si = new Intent(context, TimerAlarmService.class);
+                si.putExtra("title", "Coach");
+                si.putExtra("text", fn == 1 ? "Je hebt het alarm weggedrukt. Wat is één klein ding dat je nu kunt doen?" : "Even terugkomen: kies één ding van 2 minuten. Ik help je kiezen.");
+                si.putExtra("mode", "coach");
+                si.putExtra("fn", fn);
+                si.putExtra("nid", 9400 + fn);
+                androidx.core.content.ContextCompat.startForegroundService(context, si);
+            } catch (Exception e) {
+                showNotification(context, 9400 + fn, "Coach", "Je hebt het alarm weggedrukt. Wat is één klein ding dat je nu kunt doen?", "coach");
+            }
+            return;
+        }
         if ("coachalarm".equals(intent.getStringExtra("type"))) {
             try {
                 Intent si = new Intent(context, TimerAlarmService.class);
@@ -64,6 +85,24 @@ public class ReminderReceiver extends BroadcastReceiver {
     static final String TCHANNEL = "start_timer3";
     static final int TIMER_ID = 9001;
     static final int LATER_ID = 9002;
+
+    static void followUp(Context context, int fn) {
+        AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0);
+        Intent in = new Intent(context, ReminderReceiver.class);
+        in.putExtra("type", "follow");
+        in.putExtra("fn", fn);
+        in.putExtra("since", System.currentTimeMillis());
+        PendingIntent pi = PendingIntent.getBroadcast(context, 9200, in, flags);
+        long at = System.currentTimeMillis() + 15 * 60000L;
+        try {
+            if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+            else if (Build.VERSION.SDK_INT >= 23) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+            else am.set(AlarmManager.RTC_WAKEUP, at, pi);
+        } catch (SecurityException e) {
+            am.set(AlarmManager.RTC_WAKEUP, at, pi);
+        }
+    }
 
     static void remindLater(Context context, long at, String text) {
         AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);

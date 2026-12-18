@@ -28,6 +28,13 @@ public class MainActivity extends BridgeActivity {
             String host = data.getHost();
             if (host != null && host.length() > 0) {
                 StartNativePlugin.pendingTarget = host;
+                if ("coach".equals(host)) {
+                    try {
+                        stopService(new Intent(this, TimerAlarmService.class));
+                    } catch (Exception e) {
+                        // niets
+                    }
+                }
             }
         }
     }

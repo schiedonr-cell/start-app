@@ -34,6 +34,7 @@ public class TimerAlarmService extends Service {
     private boolean finished = false;
     private boolean started = false;
     private boolean coach = false;
+    private int fn = 0;
     private int nid = ReminderReceiver.TIMER_ID;
     private int maxMs = MAX_MS;
 
@@ -61,6 +62,7 @@ public class TimerAlarmService extends Service {
         if (intent != null) {
             coach = "coach".equals(intent.getStringExtra("mode"));
             nid = intent.getIntExtra("nid", ReminderReceiver.TIMER_ID);
+            fn = intent.getIntExtra("fn", 0);
             if (coach) maxMs = 20000;
             if (intent.getStringExtra("title") != null) title = intent.getStringExtra("title");
             if (intent.getStringExtra("text") != null) text = intent.getStringExtra("text");
@@ -153,6 +155,7 @@ public class TimerAlarmService extends Service {
     private void finish(boolean userStopped) {
         if (finished) return;
         finished = true;
+        if (coach && fn < 2) ReminderReceiver.followUp(this, fn + 1);
         handler.removeCallbacksAndMessages(null);
         try {
             if (player != null) {

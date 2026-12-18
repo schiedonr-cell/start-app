@@ -319,6 +319,13 @@ public class StartNativePlugin extends Plugin {
     }
 
     @PluginMethod
+    public void setAct(PluginCall call) {
+        Long at = call.getLong("at");
+        if (at != null) getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong("last_act", at).apply();
+        call.resolve();
+    }
+
+    @PluginMethod
     public void cancelLater(PluginCall call) {
         ReminderReceiver.cancelLater(getContext());
         call.resolve();
