@@ -34,6 +34,19 @@ public class ReminderReceiver extends BroadcastReceiver {
             }
             return;
         }
+        if ("coachalarm".equals(intent.getStringExtra("type"))) {
+            try {
+                Intent si = new Intent(context, TimerAlarmService.class);
+                si.putExtra("title", intent.getStringExtra("title"));
+                si.putExtra("text", intent.getStringExtra("text"));
+                si.putExtra("mode", "coach");
+                si.putExtra("nid", 9100 + (intent.getIntExtra("id", 1) & 0xff));
+                androidx.core.content.ContextCompat.startForegroundService(context, si);
+            } catch (Exception e) {
+                showNotification(context, intent.getIntExtra("id", 1), intent.getStringExtra("title"), intent.getStringExtra("text"), "coach");
+            }
+            return;
+        }
         if ("later".equals(intent.getStringExtra("type"))) {
             showNotification(context, LATER_ID, "Even rusten?", intent.getStringExtra("text"));
             return;
@@ -339,6 +352,7 @@ public class ReminderReceiver extends BroadcastReceiver {
                 in.putExtra("title", o.optString("title"));
                 in.putExtra("text", o.optString("text"));
                 if ("timer".equals(o.optString("type"))) in.putExtra("type", "timer");
+                if ("coachalarm".equals(o.optString("type"))) in.putExtra("type", "coachalarm");
                 if (o.has("target")) in.putExtra("target", o.optString("target"));
                 if ("nudge".equals(o.optString("type"))) {
                     in.putExtra("type", "nudge");

@@ -32,6 +32,10 @@ public class TimerAlarmService extends Service {
     private String title = "Start";
     private String text = "";
     private boolean finished = false;
+    private boolean started = false;
+    private boolean coach = false;
+    private int nid = ReminderReceiver.TIMER_ID;
+    private int maxMs = MAX_MS;
 
     @Override
     public IBinder onBind(Intent intent) {
@@ -41,19 +45,32 @@ public class TimerAlarmService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent != null && ACTION_STOP.equals(intent.getAction())) {
-            finish(true);
+            if (started) {
+                finish(true);
+            } else {
+                try {
+                    ((NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE)).cancel(intent.getIntExtra("nid", ReminderReceiver.TIMER_ID));
+                } catch (Exception e) {
+                    // niets
+                }
+                stopSelf();
+            }
             return START_NOT_STICKY;
         }
+        started = true;
         if (intent != null) {
+            coach = "coach".equals(intent.getStringExtra("mode"));
+            nid = intent.getIntExtra("nid", ReminderReceiver.TIMER_ID);
+            if (coach) maxMs = 20000;
             if (intent.getStringExtra("title") != null) title = intent.getStringExtra("title");
             if (intent.getStringExtra("text") != null) text = intent.getStringExtra("text");
         }
         Notification n = build(true);
         try {
             if (Build.VERSION.SDK_INT >= 29) {
-                startForeground(ReminderReceiver.TIMER_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+                startForeground(nid, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
             } else {
-                startForeground(ReminderReceiver.TIMER_ID, n);
+                startForeground(nid, n);
             }
         } catch (Exception e) {
             ReminderReceiver.showTimer(this, title, text);
@@ -63,7 +80,7 @@ public class TimerAlarmService extends Service {
         try {
             PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
             wake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "start:timer");
-            wake.acquire(MAX_MS + 5000);
+            wake.acquire(maxMs + 5000);
         } catch (Exception e) {
             // doorgaan zonder wakelock
         }
@@ -73,7 +90,7 @@ public class TimerAlarmService extends Service {
             public void run() {
                 finish(false);
             }
-        }, MAX_MS);
+        }, maxMs);
         return START_NOT_STICKY;
     }
 
@@ -98,8 +115,8 @@ public class TimerAlarmService extends Service {
     private Notification build(boolean ongoing) {
         NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT >= 26) {
-            NotificationChannel ch = new NotificationChannel(CHANNEL, "Focus-timer", NotificationManager.IMPORTANCE_HIGH);
-            ch.setDescription("Melding als je focus-tijd om is");
+            NotificationChannel ch = new NotificationChannel(coach ? "start_coach_al" : CHANNEL, coach ? "Coach-alarm" : "Focus-timer", NotificationManager.IMPORTANCE_HIGH);
+            ch.setDescription(coach ? "Alarm als de coach even met je wil kijken" : "Melding als je focus-tijd om is");
             ch.setSound(null, null);
             ch.enableVibration(true);
             ch.setVibrationPattern(new long[]{0, 600, 300, 600, 300, 600});
@@ -107,9 +124,10 @@ public class TimerAlarmService extends Service {
         }
         Intent stop = new Intent(this, TimerAlarmService.class);
         stop.setAction(ACTION_STOP);
+        stop.putExtra("nid", nid);
         int fl = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0);
-        PendingIntent ps = PendingIntent.getService(this, 9010, stop, fl);
-        NotificationCompat.Builder b = new NotificationCompat.Builder(this, CHANNEL)
+        PendingIntent ps = PendingIntent.getService(this, nid + 9, stop, fl);
+        NotificationCompat.Builder b = new NotificationCompat.Builder(this, coach ? "start_coach_al" : CHANNEL)
             .setSmallIcon(R.drawable.ic_stat)
             .setContentTitle(title)
             .setContentText(text)
@@ -121,8 +139,14 @@ public class TimerAlarmService extends Service {
             .setAutoCancel(!ongoing)
             .setDeleteIntent(ps);
         if (ongoing) b.addAction(0, "Stop geluid", ps);
-        b.addAction(0, "Focus", ReminderReceiver.openIntent(this, "focus", ReminderReceiver.TIMER_ID + 1));
-        b.addAction(0, "Even rusten", ReminderReceiver.openIntent(this, "rust", ReminderReceiver.TIMER_ID + 2));
+        if (coach) {
+            PendingIntent pc = ReminderReceiver.openIntent(this, "coach", nid + 1);
+            b.setContentIntent(pc);
+            b.addAction(0, "Praat met coach", pc);
+        } else {
+            b.addAction(0, "Focus", ReminderReceiver.openIntent(this, "focus", ReminderReceiver.TIMER_ID + 1));
+            b.addAction(0, "Even rusten", ReminderReceiver.openIntent(this, "rust", ReminderReceiver.TIMER_ID + 2));
+        }
         return b.build();
     }
 
@@ -148,7 +172,7 @@ public class TimerAlarmService extends Service {
         else stopForeground(false);
         // melding laten staan, maar nu gewoon wegveegbaar en zonder geluid
         try {
-            ((NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE)).notify(ReminderReceiver.TIMER_ID, build(false));
+            ((NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE)).notify(nid, build(false));
         } catch (Exception e) {
             // niets
         }
