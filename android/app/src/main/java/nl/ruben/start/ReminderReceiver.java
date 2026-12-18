@@ -45,7 +45,7 @@ public class ReminderReceiver extends BroadcastReceiver {
             title = "Start";
             text = composeNudge(context, intent);
         }
-        showNotification(context, id, title == null ? "Start" : title, text == null ? "" : text);
+        showNotification(context, id, title == null ? "Start" : title, text == null ? "" : text, intent.getStringExtra("target"));
     }
 
     static final String TCHANNEL = "start_timer3";
@@ -200,13 +200,18 @@ public class ReminderReceiver extends BroadcastReceiver {
     }
 
     static void showNotification(Context context, int id, String title, String text) {
+        showNotification(context, id, title, text, null);
+    }
+
+    static void showNotification(Context context, int id, String title, String text, String target) {
+        boolean coach = "coach".equals(target);
         NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationChannel ch = new NotificationChannel(CHANNEL, "Herinneringen", NotificationManager.IMPORTANCE_HIGH);
             ch.setDescription("Herinneringen voor je geplande blokken");
             nm.createNotificationChannel(ch);
         }
-        Intent open = new Intent(Intent.ACTION_VIEW, Uri.parse("start://dag"));
+        Intent open = new Intent(Intent.ACTION_VIEW, Uri.parse(coach ? "start://coach" : "start://dag"));
         open.setClass(context, MainActivity.class);
         open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0);
@@ -222,8 +227,13 @@ public class ReminderReceiver extends BroadcastReceiver {
             .setStyle(new NotificationCompat.BigTextStyle().bigText(text))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
-            .addAction(0, "Focus", pn)
-            .addAction(0, "Open Start", pi);
+            .setContentIntent(pi);
+        if (coach) {
+            b.addAction(0, "Praat met coach", pi);
+        } else {
+            b.addAction(0, "Focus", pn);
+            b.addAction(0, "Open Start", pi);
+        }
         try {
             NotificationManagerCompat.from(context).notify(id, b.build());
         } catch (SecurityException e) {
@@ -329,6 +339,7 @@ public class ReminderReceiver extends BroadcastReceiver {
                 in.putExtra("title", o.optString("title"));
                 in.putExtra("text", o.optString("text"));
                 if ("timer".equals(o.optString("type"))) in.putExtra("type", "timer");
+                if (o.has("target")) in.putExtra("target", o.optString("target"));
                 if ("nudge".equals(o.optString("type"))) {
                     in.putExtra("type", "nudge");
                     in.putExtra("slot", o.optInt("slot", 0));
