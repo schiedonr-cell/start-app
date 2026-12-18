@@ -403,9 +403,16 @@ public class ReminderReceiver extends BroadcastReceiver {
                     in.putExtra("cands", cc == null ? "[]" : cc.toString());
                 }
                 PendingIntent pi = PendingIntent.getBroadcast(context, id, in, flags);
-                if (Build.VERSION.SDK_INT >= 23) {
-                    am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
-                } else {
+                boolean exact = "coachalarm".equals(o.optString("type"));
+                try {
+                    if (exact && Build.VERSION.SDK_INT >= 23 && (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms())) {
+                        am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+                    } else if (Build.VERSION.SDK_INT >= 23) {
+                        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+                    } else {
+                        am.set(AlarmManager.RTC_WAKEUP, at, pi);
+                    }
+                } catch (SecurityException e) {
                     am.set(AlarmManager.RTC_WAKEUP, at, pi);
                 }
             }
