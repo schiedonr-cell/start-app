@@ -11,7 +11,8 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(StartNativePlugin.class);
         super.onCreate(savedInstanceState);
-        handleTarget(getIntent());
+        if (savedInstanceState == null) handleTarget(getIntent());
+        setIntent(new Intent(Intent.ACTION_MAIN));
     }
 
     @Override
