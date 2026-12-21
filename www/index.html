@@ -1017,7 +1017,7 @@ function pmCard(){var a=(S.pm||{})[ds()]||[];return'<div class="card"><b>Maak mo
 
 
 /* ===== Geld ===== */
-var GSUB="",GF=null,GO=0,POTS=["Boodschappen","Vrij besteden","Auto","Selena","Overig"];
+var GSUB="",GF=null,GO=0,GP=null,POTS=["Boodschappen","Vrij besteden","Auto","Selena","Overig"];
 function gd(){if(!S.g)S.g={sd:20,ex:[],fl:[],inc:[],pd:{},vb:{},nt:{on:true,t:"10:00"}};return S.g}
 function gp2(n){return String(n).padStart(2,"0")}
 function gAmt(t){t=String(t||"").replace(/[€\s]/g,"");if(!t)return null;if(t.indexOf(",")>-1)t=t.replace(/\./g,"").replace(",",".");else if(/^\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,"");var v=parseFloat(t);return isNaN(v)?null:Math.round(v*100)}
@@ -1035,8 +1035,8 @@ function gNeg(c){return c<0?' style="color:#ff8a80"':''}
 function gShort(k){var d=zdt(k);return d.toLocaleDateString("nl-NL",{day:"numeric",month:"short"})}
 function geldTab(){var g=gd(),p=gPer(0),vb=gVb(),fl=gFl(p),pd=g.pd[p.s]||[],open=fl.filter(function(x){return x.act&&pd.indexOf(x.f.id)<0}),h='<h1>Geld</h1>';
  if(g.wk==null)return h+'<div class="card" style="margin-top:12px"><button class="btn" data-mgset="1">Stel je bedragen in</button></div>';
- h+='<div class="card" style="margin-top:12px"><p class="mut" style="margin:0">Weekgeld, nog over</p><div style="font-size:40px;font-weight:800;line-height:1.2"'+gNeg(gWl())+'>'+eur(gWl())+'</div><p class="mut" style="margin:4px 0 0">van '+eur(g.wk)+' <button class="sm s" data-mgset="1" style="margin-left:6px">Aanpassen</button></p></div>';
- h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px"><div class="card"><p class="mut" style="margin:0">Vrij besteden</p><div style="font-size:26px;font-weight:800"'+gNeg(vb.left)+'>'+eur(vb.left)+'</div><p class="mut" style="margin:4px 0 0">van '+eur(vb.of)+'</p></div><div class="card"><p class="mut" style="margin:0">Vaste lasten nog</p><div style="font-size:26px;font-weight:800">'+eur(gSum(open,function(x){return x.f.a}))+'</div><p class="mut" style="margin:4px 0 0">'+open.length+' open</p></div></div>';
+ h+='<div class="card" data-mgcard="week" style="margin-top:12px"><p class="mut" style="margin:0">Weekgeld, nog over</p><div style="font-size:40px;font-weight:800;line-height:1.2"'+gNeg(gWl())+'>'+eur(gWl())+'</div><p class="mut" style="margin:4px 0 0">van '+eur(g.wk)+' <button class="sm s" data-mgset="1" style="margin-left:6px">Aanpassen</button></p></div>';
+ h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px"><div class="card" data-mgcard="vb"><p class="mut" style="margin:0">Vrij besteden</p><div style="font-size:26px;font-weight:800"'+gNeg(vb.left)+'>'+eur(vb.left)+'</div><p class="mut" style="margin:4px 0 0">van '+eur(vb.of)+'</p></div><div class="card"><p class="mut" style="margin:0">Vaste lasten nog</p><div style="font-size:26px;font-weight:800">'+eur(gSum(open,function(x){return x.f.a}))+'</div><p class="mut" style="margin:4px 0 0">'+open.length+' open</p></div></div>';
  var vlOpen=gSum(open,function(x){return x.f.a});
  if(g.sal==null)h+='<button class="btn s" data-mgsal="1" style="margin-top:12px">Saldo ING invullen</button>';
  else h+='<div class="card" style="margin-top:12px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><p class="mut" style="margin:0">Saldo ING</p><div style="font-size:26px;font-weight:800"'+gNeg(g.sal)+'>'+eur(g.sal)+'</div></div><div><p class="mut" style="margin:0">Na vaste lasten</p><div style="font-size:26px;font-weight:800"'+gNeg(g.sal-vlOpen)+'>'+eur(g.sal-vlOpen)+'</div></div></div><p class="mut" style="margin:8px 0 0">bijgewerkt '+gShort(g.sald||ds())+' <button class="sm s" data-mgsal="1" style="margin-left:6px">Aanpassen</button></p></div>';
@@ -1045,7 +1045,11 @@ function geldTab(){var g=gd(),p=gPer(0),vb=gVb(),fl=gFl(p),pd=g.pd[p.s]||[],open
  if(rc.length)h+='<div class="stack" style="margin-top:12px">'+rc.map(function(x){return'<button class="btn s" data-mgexe="'+x.id+'" style="text-align:left;display:flex;justify-content:space-between;gap:8px"><span>'+esc(x.p)+(x.n?' · '+esc(x.n):'')+' <span class="mut">'+gShort(x.d)+'</span></span><b>'+eur(x.a)+'</b></button>'}).join("")+'</div>';
  h+='<div class="stack" style="margin-top:14px"><button class="btn s" data-mgsub="vl">Vaste lasten</button><button class="btn s" data-mgsub="inc">Inkomsten</button><button class="btn s" data-mgsub="ov">Overzicht</button></div>';
  return h}
-function gSub(){var g=gd(),p=gPer(0),h='<button class="btn s" data-mgx="1" style="margin-bottom:10px">Terug</button>';
+function gSub(){var g=gd(),p=gPer(0),h='<button class="btn s" '+(GSUB=="pot"&&GP&&GP.bk=="ov"?'data-mgsub="ov"':'data-mgx="1"')+' style="margin-bottom:10px">Terug</button>';
+ if(GSUB=="pot"&&GP){var ls=g.ex.filter(function(x){return x.p==GP.p&&x.d>=GP.f&&x.d<=GP.t}).sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:(a.id<b.id?1:-1)});h+='<h1>'+esc(GP.ti)+'</h1><p class="mut">Totaal '+eur(gSum(ls,function(x){return x.a}))+'</p><div class="stack">';
+  if(!ls.length)h+='<p class="mut">Nog niets uitgegeven.</p>';
+  ls.forEach(function(x){h+='<button class="btn s" data-mgexe="'+x.id+'" style="text-align:left;display:flex;justify-content:space-between;gap:8px"><span>'+(x.n?esc(x.n):esc(x.p))+' <span class="mut">'+gShort(x.d)+'</span></span><b>'+eur(x.a)+'</b></button>'});
+  return h+'</div>'}
  if(GSUB=="vl"){var fl=gFl(p),pd=g.pd[p.s]||[];var vo=gSum(fl.filter(function(x){return x.act&&pd.indexOf(x.f.id)<0}),function(x){return x.f.a});h+='<h1>Vaste lasten</h1><p class="mut">'+gShort(p.s)+' – '+gShort(p.e)+' · nog af '+eur(vo)+(g.sal!=null?' · saldo na '+eur(g.sal-vo):'')+'</p><div class="card">';
   if(!fl.length)h+='<p class="mut">Nog geen vaste lasten.</p>';
   fl.forEach(function(x){var f=x.f,dn=pd.indexOf(f.id)>-1;h+='<div class="row" style="flex-wrap:nowrap;align-items:center;margin-bottom:6px'+(x.act?'':';opacity:.45')+'">'+(x.act?'<button class="sm s" data-mgpd="'+f.id+'" aria-label="Betaald" style="min-width:44px">'+(dn?'●':'○')+'</button>':'<span style="min-width:44px"></span>')+'<button class="btn s" data-mgfle="'+f.id+'" style="flex:1;text-align:left;display:flex;justify-content:space-between;gap:8px;padding:10px"><span'+(dn?' style="text-decoration:line-through"':'')+'>'+esc(f.n)+' <span class="mut">'+(f.day||"")+'e'+(f.from?' · v.a. '+f.from:'')+(f.to?' · t/m '+f.to:'')+'</span></span><b>'+eur(f.a)+'</b></button></div>'});
@@ -1056,7 +1060,7 @@ function gSub(){var g=gd(),p=gPer(0),h='<button class="btn s" data-mgx="1" style
   return h+'</div><button class="btn" data-mginc="new">Toevoegen</button>'}
  var q=gPer(GO),inn=gSum(g.inc.filter(function(x){return x.d>=q.s&&x.d<=q.e&&!x.kb}),function(x){return x.a}),kb=gSum(g.inc.filter(function(x){return x.d>=q.s&&x.d<=q.e&&x.kb}),function(x){return x.a}),vl=gSum(gFl(q).filter(function(x){return x.act}),function(x){return x.f.a}),ux=gSum(g.ex.filter(function(x){return x.d>=q.s&&x.d<=q.e}),function(x){return x.a}),out=vl+ux;
  function row(a,b,s){return'<div class="row" style="justify-content:space-between;margin-bottom:8px"><span>'+a+'</span><b'+(s||"")+'>'+b+'</b></div>'}
- return h+'<h1>Overzicht</h1><div class="row" style="flex-wrap:nowrap;align-items:center;justify-content:space-between"><button class="sm s" data-mgpv="-1" aria-label="Vorige periode">‹</button><span>'+gShort(q.s)+' – '+gShort(q.e)+'</span><button class="sm s" data-mgpv="1" aria-label="Volgende periode">›</button></div><div class="card" style="margin-top:10px">'+row("Erin",eur(inn))+row("Kinderbijslag",eur(kb))+row("Eruit",eur(out))+row("Over",eur(inn+kb-out),gNeg(inn+kb-out))+row("Over zonder kinderbijslag",eur(inn-out),gNeg(inn-out))+'</div>'}
+ return h+'<h1>Overzicht</h1><div class="row" style="flex-wrap:nowrap;align-items:center;justify-content:space-between"><button class="sm s" data-mgpv="-1" aria-label="Vorige periode">‹</button><span>'+gShort(q.s)+' – '+gShort(q.e)+'</span><button class="sm s" data-mgpv="1" aria-label="Volgende periode">›</button></div><div class="card" style="margin-top:10px">'+row("Erin",eur(inn))+row("Kinderbijslag",eur(kb))+row("Eruit",eur(out))+row("Over",eur(inn+kb-out),gNeg(inn+kb-out))+row("Over zonder kinderbijslag",eur(inn-out),gNeg(inn-out))+'</div><h2 style="margin-top:16px">Potjes</h2><div class="stack">'+POTS.map(function(pt){var tt=gSum(g.ex.filter(function(x){return x.p==pt&&x.d>=q.s&&x.d<=q.e}),function(x){return x.a});return'<button class="btn s" data-mgpl="'+pt+'" style="display:flex;justify-content:space-between"><span>'+pt+'</span><b>'+eur(tt)+'</b></button>'}).join("")+'</div>'}
 function gErr(){return GF.err?'<p style="color:#ff8a80;margin:8px 0 0">'+esc(GF.err)+'</p>':''}
 function gIn(id,lb,ph,t,extra){return'<label for="mg_'+id+'">'+lb+'</label><input id="mg_'+id+'" data-mgf="'+id+'" type="'+(t||"text")+'" '+(t=="text"||!t?'autocomplete="off" ':'')+(extra||"")+' placeholder="'+(ph||"")+'" value="'+esc((GF.v||{})[id]||"")+'">'}
 function gBtns(del){return gErr()+'<button class="btn" data-mgsave="1" style="margin-top:12px">Opslaan</button>'+(del?'<button class="btn s" data-mgdel="1" style="margin-top:8px">'+(GF.cd?'Zeker weten? Tik nog een keer':'Verwijderen')+'</button>':'')+'<button class="btn s" data-mgcancel="1" style="margin-top:8px;border:0;color:var(--mut)">Annuleren</button>'}
@@ -1076,7 +1080,8 @@ function geldClick(d){var g=gd();
  if(d.mgset){mgOpen({type:"set",nt:!!g.nt.on,v:{wk:amtTxt(g.wk),vb:amtTxt(g.vb[gPer(0).s]),sd:String(g.sd||20),t:g.nt.t||"10:00"}},"start");return true}
  if(d.mgsal){mgOpen({type:"sal",v:{s:amtTxt(g.sal)}},"start");return true}
  if(d.mgex){mgOpen({type:"ex",p:g.lp||"Boodschappen",v:{}},"start");return true}
- if(d.mgexe){var x=g.ex.filter(function(e){return e.id==d.mgexe})[0];if(x)mgOpen({type:"ex",id:x.id,p:x.p,v:{a:amtTxt(x.a),n:x.n||""}},"start");return true}
+ if(d.mgexe){var x=g.ex.filter(function(e){return e.id==d.mgexe})[0];if(x)mgOpen({type:"ex",id:x.id,p:x.p,v:{a:amtTxt(x.a),n:x.n||""}},scr=="gsub"?"gsub":"start");return true}
+ if(d.mgpl){var q2=gPer(d.mgpl=="week"||d.mgpl=="vb"?0:GO);GP=d.mgpl=="week"?{p:"Boodschappen",f:gWk(),t:"9999-12-31",ti:"Boodschappen, deze week",bk:"main"}:d.mgpl=="vb"?{p:"Vrij besteden",f:q2.s,t:q2.e,ti:"Vrij besteden, deze periode",bk:"main"}:{p:d.mgpl,f:q2.s,t:q2.e,ti:d.mgpl+", "+gShort(q2.s)+" – "+gShort(q2.e),bk:"ov"};GSUB="pot";scr="gsub";render();scrollTo(0,0);return true}
  if(d.mgsub){GSUB=d.mgsub;GO=0;scr="gsub";render();scrollTo(0,0);return true}
  if(d.mgx){scr="start";GSUB="";render();scrollTo(0,0);return true}
  if(d.mgpv){GO+=+d.mgpv;render();return true}
@@ -1101,6 +1106,7 @@ function geldClick(d){var g=gd();
   if(GF.err){render();return true}
   save();nativeSync(true);mgBack();return true}
  return false}
+document.addEventListener("click",function(e){var c=e.target.closest&&e.target.closest("[data-mgcard]");if(c&&!e.target.closest("button"))geldClick({mgpl:c.dataset.mgcard})});
 function geldRem(days,its){var g=S.g;if(!g||g.wk==null||!g.nt||!g.nt.on)return;var now=Date.now(),t=tmin(g.nt.t||"10:00");days.forEach(function(k){if(zdt(k).getDay()!=0)return;var at=evMs(k,t);if(at>now)its.push({id:hsh("gw"+k),title:"Geld",text:"Zet je weekgeld over naar Boodschappen",at:at,target:"geld"})})}
 
 /* ===== Doelen ===== */
