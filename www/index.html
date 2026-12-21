@@ -904,6 +904,8 @@ window.addEventListener("hashchange",function(){route()});
 document.addEventListener("input",function(e){var wid=e.target.id;if(wid=="wal"||wid=="wbg"||wid=="wtx"||wid=="wac"){S.wstyle=S.wstyle||{};var wv=e.target.value;if(wid=="wal"){S.wstyle.al=+wv;var lv=document.getElementById("walv");if(lv)lv.textContent=wv+"%"}else if(wid=="wbg")S.wstyle.bg=wv;else if(wid=="wtx")S.wstyle.tx=wv;else S.wstyle.ac=wv;save();wsSoon()}});
 document.addEventListener("input",function(e){if(e.target.id=="acc"){S.th=S.th||{p:"auto"};S.th.ac=e.target.value;applyTheme();save()}});
 document.addEventListener("resume",checkTarget);
+var HID=0;
+document.addEventListener("visibilitychange",function(){if(document.hidden){HID=Date.now();return}if(HID&&Date.now()-HID>60000&&["timer","post","after","part","att","edit","blk","note","wkday","close","ci","coach","mem","goals","gform"].indexOf(scr)<0){tab="home";scr="start";HSEL="";HED=false;scrollTo(0,0)}HID=0});
 document.addEventListener("visibilitychange",function(){if(!document.hidden){if(scr=="timer"&&T&&!paused){tcalc();tick()}autoFill();autoPlace();save();calSoon();checkTarget();if(NP)NP.refreshWidget().catch(function(){});render()}});
 
 /* ===== Check-in, coach-geheugen, stippen ===== */
