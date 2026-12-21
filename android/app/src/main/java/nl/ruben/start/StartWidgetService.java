@@ -188,7 +188,9 @@ public class StartWidgetService extends RemoteViewsService {
                 fill.putExtra("act", "open");
                 v.setOnClickFillInIntent(R.id.i_title, fill);
                 v.setOnClickFillInIntent(R.id.i_time, fill);
-                v.setOnClickFillInIntent(R.id.i_date, fill);
+                Intent fillHome = new Intent();
+                fillHome.putExtra("act", "home");
+                v.setOnClickFillInIntent(R.id.i_date, fillHome);
                 String id = o.optString("id", "");
                 if (id.length() > 0) {
                     Intent dn = new Intent();

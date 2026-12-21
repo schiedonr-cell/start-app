@@ -562,7 +562,7 @@ var WST2=null;function wsSoon(){if(!NP)return;clearTimeout(WST2);WST2=setTimeout
 function applyDone(list){if(!list||!list.length)return;list.forEach(function(q){var wz=zget(q.id);if(wz){S.wl=S.wl||{};S.wl[q.id+"|"+q.k]=1;return}var x=get(q.id);if(!x)return;var k=q.k;S.log[k]=S.log[k]||[];if(S.log[k].indexOf(x.id)<0)S.log[k].push(x.id);S.mn=S.mn||{};S.mn[k]=(S.mn[k]||0)+mins(x);if(x.k=="taak"){S.dn=S.dn||[];S.dn.unshift({item:x,d:k});S.dn=S.dn.slice(0,8);S.items=S.items.filter(function(z){return z.id!=x.id})}});save();NSIG="";render()}
 function checkDone(){if(!NP)return;NP.takeDone().then(function(r){applyDone(r&&r.items)}).catch(function(){})}
 function CMSG0(){NMSG="Bezig met synchroniseren…"}
-function goTarget(t){if(!t)return;t=String(t).toLowerCase();var M={dag:"dag",week:"week",taken:"taken",inbox:"inbox",notities:"notes",dagboek:"jr",huis:"huis",routines:"routines",afsluiten:"dag",focus:"dag",rust:"dag",coach:"coach",geld:"geld"},m=M[t];if(!m)return;
+function goTarget(t){if(!t)return;t=String(t).toLowerCase();var M={dag:"dag",week:"week",taken:"taken",inbox:"inbox",notities:"notes",dagboek:"jr",huis:"huis",routines:"routines",afsluiten:"dag",focus:"dag",rust:"dag",coach:"coach",geld:"geld",home:"home"},m=M[t];if(!m)return;
  if(t=="coach"){tab="coach";if(scr!="timer"){scr="start";coachOpen();return}}
  tab=m;if(scr!="timer")scr="start";if(t=="afsluiten"&&scr!="timer")scr="close";if(t=="focus"&&scr!="timer")scr="focus";if(t=="rust"&&scr!="timer"&&get("r3")){begin("r3");return}if(tab=="week")WSL=-1;scrollTo(0,0);render()}
 function checkTarget(){if(!NP)return;checkDone();loadCal();NP.getTarget().then(function(r){if(r&&r.target)goTarget(r.target)}).catch(function(){})}

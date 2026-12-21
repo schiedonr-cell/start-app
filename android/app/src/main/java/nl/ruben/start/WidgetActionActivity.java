@@ -23,7 +23,7 @@ public class WidgetActionActivity extends Activity {
                 String k = in.getStringExtra("k");
                 if (id != null && k != null) recordDone(this, id, k);
             } else {
-                Intent open = new Intent(Intent.ACTION_VIEW, Uri.parse("start://dag"));
+                Intent open = new Intent(Intent.ACTION_VIEW, Uri.parse("home".equals(act) ? "start://home" : "start://dag"));
                 open.setClass(this, MainActivity.class);
                 open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
                 startActivity(open);
