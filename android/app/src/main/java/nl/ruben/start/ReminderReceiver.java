@@ -263,7 +263,7 @@ public class ReminderReceiver extends BroadcastReceiver {
             ch.setDescription("Herinneringen voor je geplande blokken");
             nm.createNotificationChannel(ch);
         }
-        Intent open = new Intent(Intent.ACTION_VIEW, Uri.parse(coach ? "start://coach" : "start://dag"));
+        Intent open = new Intent(Intent.ACTION_VIEW, Uri.parse(coach ? "start://coach" : "geld".equals(target) ? "start://geld" : "start://dag"));
         open.setClass(context, MainActivity.class);
         open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0);

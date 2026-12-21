@@ -205,7 +205,7 @@ function push(){}
 var DRAG=false;
 document.addEventListener("pointerdown",function(e){if(e.target.closest&&e.target.closest("[data-dr],[data-dt],[data-rz]"))DRAG=true},true);
 ["pointerup","pointercancel"].forEach(function(n){document.addEventListener(n,function(){DRAG=false},true)});
-function busy(){var a=document.activeElement;return DRAG||scr=="note"||scr=="wkday"||scr=="edit"||scr=="blk"||scr=="ci"||scr=="coach"||scr=="mem"||scr=="goals"||scr=="stuck"||scr=="pairs"||scr=="tidy"||scr=="close"||scr=="timer"||scr=="att"||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))||(a&&a.isContentEditable)}
+function busy(){var a=document.activeElement;return DRAG||scr=="note"||scr=="wkday"||scr=="edit"||scr=="blk"||scr=="ci"||scr=="coach"||scr=="mem"||scr=="goals"||scr=="gform"||scr=="stuck"||scr=="pairs"||scr=="tidy"||scr=="close"||scr=="timer"||scr=="att"||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))||(a&&a.isContentEditable)}
 function mig(){if(!S.f_hz){var r4=get("r4");if(r4&&r4.v&&r4.v.length==3){r4.v=["Alleen even je dag afsluiten in Start","Paar dingen op hun plek, kleren voor morgen klaarleggen, dag afsluiten","Kort opruimrondje, kleren klaar, tas en sleutels bij de deur, telefoon aan de lader, dag afsluiten"]}S.f_hz=1}if(!S.f_nr){S.remind=false;S.nudge={on:false};S.f_nr=1}if(!S.f_huur){if(!get("tbetaal"))S.items.push({id:"tbetaal",n:"1e termijn betalingsregeling huur betalen",k:"taak",l:0,m:5,s:"Open de mail met het rekeningnummer en je bank-app",dt:"2026-12-29",b:2});S.f_huur=1}if(!S.f_r4){if(!get("r4"))S.items.push({id:"r4",n:"Avondroutine",k:"routine",p:2,l:0,mm:[5,10,15],v:["Alleen even je dag afsluiten in Start","Paar dingen op hun plek, morgen bekijken, dag afsluiten","Kort opruimrondje, morgen bekijken, dag afsluiten"],s:"Leg drie dingen op hun plek"});S.pref=S.pref||{};if(S.pref.r4===undefined)S.pref.r4=1320;S.f_r4=1}var k=get("v2");if(k&&k.k=="vast"){k.k="routine";k.p=2;k.l=0;k.mm=[5,10,10];k.v=["Even het grootste wegzetten","Keuken opruimen en aanrecht schoon","Keuken helemaal opruimen"];delete k.iv;delete k.m}var r=get("v1");if(r&&r.k=="vast"){r.k="routine";r.p=1;r.l=0;r.mm=[2,2,2];r.v=["Zet de robot aan","Zet de robot aan","Zet de robot aan"];delete r.iv;delete r.m}}
 function applyRemote(d){try{S=JSON.parse(d.data);mig();LTS=d.ts;try{localStorage.setItem("startv4",d.data);localStorage.setItem("startts",String(LTS))}catch(e){}applyTheme();render()}catch(e){}}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -232,7 +232,7 @@ function pick(){return ranked(function(x){return skip.indexOf(x.id)<0})[0]||null
 function render(){
  if(REM&&!busy()){var rd=REM;REM=null;applyRemote(rd);return}
  var h="",cls="";
- if(scr=="edit")h=edit();else if(scr=="blk")h=blkEd();else if(scr=="note")h=noteEd();else if(scr=="wkday")h=wkDay();else if(scr=="close")h=closeEd();else if(scr=="ci")h=ciView();else if(scr=="coach")h=coachView();else if(scr=="mem")h=memView();else if(scr=="goals")h=goalsView();else if(scr=="stuck")h=stuckView();else if(scr=="pairs")h=pairsView();else if(scr=="tidy")h=tidyView();else if(scr=="start"&&PG[tab])h=PG[tab]();
+ if(scr=="edit")h=edit();else if(scr=="blk")h=blkEd();else if(scr=="note")h=noteEd();else if(scr=="wkday")h=wkDay();else if(scr=="close")h=closeEd();else if(scr=="ci")h=ciView();else if(scr=="coach")h=coachView();else if(scr=="mem")h=memView();else if(scr=="goals")h=goalsView();else if(scr=="stuck")h=stuckView();else if(scr=="gsub")h=gSub();else if(scr=="gform")h=gForm();else if(scr=="pairs")h=pairsView();else if(scr=="tidy")h=tidyView();else if(scr=="start"&&PG[tab])h=PG[tab]();
  else if(scr=="focus")h=fView();else if(scr=="part")h=partV();else if(scr=="att")h=attView();
  else if(tab=="dag"&&scr=="start")h=dag();
  else if(tab=="dag"&&scr=="kies")h=kies();
@@ -257,8 +257,8 @@ function swapEx(id){var pl=S.plan[ds()]||[],e=pl.filter(function(q){return q.id=
  if(!c){S.plan[ds()]=pl.filter(function(q){return q.id!=id});var q0=sch();delete q0[id];NOTE="Er is geen ander klusje dat nu past. Dit klusje is uit je dag gehaald.";save();return}
  var q=sch();if(q[id]!==undefined){q[c.id]=q[id];delete q[id]}e.id=c.id;save()}
 var LT=null,WK=0,WSL=-1,WST=0,HW=64;
-var TB=[["dag","Dag","sun"],["week","Week","weekv"],["taken","Taken","check"],["routines","Routines","sync"],["coach","Coach","chat"],["huis","Huishouden","home"],["inbox","Inbox","inbox"],["notes","Notities","doc"],["jr","Dagboek","book"],["inst","Instellingen","sliders"]];
-var PG={week:function(){return weekView()},taken:function(){return taken()},routines:function(){return routines()},coach:function(){return coachTab()},huis:function(){return huis()},inbox:function(){return postvak()},notes:function(){return postvak()},jr:function(){return postvak()},inst:function(){return inst()}};
+var TB=[["dag","Dag","sun"],["week","Week","weekv"],["taken","Taken","check"],["routines","Routines","sync"],["coach","Coach","chat"],["huis","Huishouden","home"],["geld","Geld","euro"],["inbox","Inbox","inbox"],["notes","Notities","doc"],["jr","Dagboek","book"],["inst","Instellingen","sliders"]];
+var PG={week:function(){return weekView()},taken:function(){return taken()},routines:function(){return routines()},coach:function(){return coachTab()},geld:function(){return geldTab()},huis:function(){return huis()},inbox:function(){return postvak()},notes:function(){return postvak()},jr:function(){return postvak()},inst:function(){return inst()}};
 function dstr(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function addDays(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x}
 function mon(o){var d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)+7*(o||0));return d}
@@ -480,6 +480,7 @@ IC.inbox='<path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 15v4a2 2 0 0 0 2 2h12a
 IC.focus='<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>';
 IC.book='<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/>';
 IC.weekv='<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18"/>';
+IC.euro='<path d="M18 6.5A7.5 7.5 0 1 0 18 17.5"/><path d="M3.5 10.5h10M3.5 13.5h10"/>';
 IC.chat='<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>';
 function ic(n,sz){sz=sz||18;return'<svg class="ic" viewBox="0 0 24 24" width="'+sz+'" height="'+sz+'" aria-hidden="true">'+(IC[n]||"")+'</svg>'}
 function iconFor(x){if(x.k=="taak")return"check";if(x.k=="routine")return"sync";return"home"}
@@ -543,7 +544,7 @@ function wkWidget(){var td=ds(),out=[];for(var d=0;d<7;d++){var dd=addDays(mon(0
 function nativeSync(force){if(!NP)return;
  var days=[],W={},sig="",i;for(i=0;i<7;i++){var kd=dstr(addDays(new Date(),i));days.push(kd);W[kd]=calWant(kd);sig+=kd+JSON.stringify(W[kd].map(function(w){return[w.id,w.m,w.d]}))}
  var wi=[];days.forEach(function(k){var L=W[k].map(function(w){return{m:w.m,n:w.n,t:"",a:0,id:w.id,ic:(function(x){return x&&x.k=="taak"?"check":x&&x.k=="routine"?"sync":"home"})(get(w.id))}});appsOn(k).forEach(function(a){L.push({m:tmin(a.t),n:a.n,t:hm(tmin(a.t))+" – "+hm(tmin(a.t)+(a.dur||60)),a:1})});(S.wk||[]).forEach(function(w){if((w.n||"").trim()&&zOn(w,k)&&!(S.wl||{})[w.id+"|"+k])L.push({m:w.tm?tmin(w.tm):540,n:(w.em?w.em+" ":"")+w.n,t:"",a:0,id:w.id,ic:"check"})});L.sort(function(a,b){return a.m-b.m});L.forEach(function(q){var o={s:evMs(k,q.m),n:q.n,t:q.t,a:q.a,ic:q.ic||"cal"};if(q.id){o.id=q.id;o.k=k}wi.push(o)})});
- var lcn=ds()+":"+(S.log[ds()]||[]).length;if(S.lcnt!==lcn){if(S.lcnt!==undefined){S.la=Date.now();actPush()}S.lcnt=lcn;save()}var ww=JSON.stringify(wkWidget());var nz=[];sig+=ww+JSON.stringify(wi)+JSON.stringify(S.wstyle||{})+JSON.stringify(S.nudge||{})+JSON.stringify(nz)+JSON.stringify(S.wk||[])+JSON.stringify(S.wl||{})+"|"+!!S.calsync+"|"+!!S.remind+"|"+(S.remmin==null?5:S.remmin)+JSON.stringify(S.cirem||{})+(S.ci&&S.ci[ds()]?1:0)+JSON.stringify(S.cr||[])+JSON.stringify(S.goals||[])+JSON.stringify(S.cm||{})+(S.ct||0)+"|"+(S.la||0)+"|"+(S.cl||0);
+ var lcn=ds()+":"+(S.log[ds()]||[]).length;if(S.lcnt!==lcn){if(S.lcnt!==undefined){S.la=Date.now();actPush()}S.lcnt=lcn;save()}var ww=JSON.stringify(wkWidget());var nz=[];sig+=ww+JSON.stringify(wi)+JSON.stringify(S.wstyle||{})+JSON.stringify(S.nudge||{})+JSON.stringify(nz)+JSON.stringify(S.wk||[])+JSON.stringify(S.wl||{})+"|"+!!S.calsync+"|"+!!S.remind+"|"+(S.remmin==null?5:S.remmin)+JSON.stringify(S.cirem||{})+(S.ci&&S.ci[ds()]?1:0)+JSON.stringify(S.cr||[])+JSON.stringify(S.goals||[])+JSON.stringify(S.cm||{})+(S.ct||0)+JSON.stringify((S.g&&S.g.wk!=null&&S.g.nt)||{})+"|"+(S.la||0)+"|"+(S.cl||0);
  if(!force&&sig===NSIG)return;if(NB&&Date.now()-NBT<8000){NQ=true;calSoon();return}
  NB=true;NBT=Date.now();NSIG=sig;var jobs=[];
  jobs.push(NP.setWidgetStyle(wsArgs()).catch(function(){}));jobs.push(NP.setWidget({items:wi}).catch(function(){}));jobs.push(NP.setWeekWidget({json:ww}).catch(function(){}));
@@ -558,7 +559,7 @@ var WST2=null;function wsSoon(){if(!NP)return;clearTimeout(WST2);WST2=setTimeout
 function applyDone(list){if(!list||!list.length)return;list.forEach(function(q){var wz=zget(q.id);if(wz){S.wl=S.wl||{};S.wl[q.id+"|"+q.k]=1;return}var x=get(q.id);if(!x)return;var k=q.k;S.log[k]=S.log[k]||[];if(S.log[k].indexOf(x.id)<0)S.log[k].push(x.id);S.mn=S.mn||{};S.mn[k]=(S.mn[k]||0)+mins(x);if(x.k=="taak"){S.dn=S.dn||[];S.dn.unshift({item:x,d:k});S.dn=S.dn.slice(0,8);S.items=S.items.filter(function(z){return z.id!=x.id})}});save();NSIG="";render()}
 function checkDone(){if(!NP)return;NP.takeDone().then(function(r){applyDone(r&&r.items)}).catch(function(){})}
 function CMSG0(){NMSG="Bezig met synchroniseren…"}
-function goTarget(t){if(!t)return;t=String(t).toLowerCase();var M={dag:"dag",week:"week",taken:"taken",inbox:"inbox",notities:"notes",dagboek:"jr",huis:"huis",routines:"routines",afsluiten:"dag",focus:"dag",rust:"dag",coach:"coach"},m=M[t];if(!m)return;
+function goTarget(t){if(!t)return;t=String(t).toLowerCase();var M={dag:"dag",week:"week",taken:"taken",inbox:"inbox",notities:"notes",dagboek:"jr",huis:"huis",routines:"routines",afsluiten:"dag",focus:"dag",rust:"dag",coach:"coach",geld:"geld"},m=M[t];if(!m)return;
  if(t=="coach"){tab="coach";if(scr!="timer"){scr="start";coachOpen();return}}
  tab=m;if(scr!="timer")scr="start";if(t=="afsluiten"&&scr!="timer")scr="close";if(t=="focus"&&scr!="timer")scr="focus";if(t=="rust"&&scr!="timer"&&get("r3")){begin("r3");return}if(tab=="week")WSL=-1;scrollTo(0,0);render()}
 function checkTarget(){if(!NP)return;checkDone();loadCal();NP.getTarget().then(function(r){if(r&&r.target)goTarget(r.target)}).catch(function(){})}
@@ -913,7 +914,7 @@ function ciView(){CIX=CIX||{e:null,s:null,pick:[]};var k=ds(),op=openFor(k);
  h+='<button class="btn" data-cid="1"'+(CIX.e===null||CIX.s===null?' disabled':'')+'>Klaar</button><button class="btn s" data-cix="1" style="margin-top:8px">Nu niet</button>'+weekCard();
  return h}
 function ciOpen(){var c=(S.ci||{})[ds()];CIX=c?{e:c.e,s:c.s,pick:(c.pick||[]).slice()}:{e:null,s:null,pick:[]};scr="ci";render()}
-function ciRem(days,its){var now0=Date.now();(S.cr||[]).forEach(function(c){if(c.at>now0)its.push({id:hsh("cr"+c.id),title:"Coach",text:c.text,at:c.at})});goalRem(days,its);coachMoments(days,its)}
+function ciRem(days,its){var now0=Date.now();(S.cr||[]).forEach(function(c){if(c.at>now0)its.push({id:hsh("cr"+c.id),title:"Coach",text:c.text,at:c.at})});goalRem(days,its);coachMoments(days,its);geldRem(days,its)}
 
 function cmv(){var c=S.cm||{};return{on:c.on!==false,t:(c.t&&c.t.length==3)?c.t:["11:00","15:00","20:00"],st:c.st!==false,sh:c.sh||2}}
 function coachMoments(days,its){var c=cmv();if(S.ct&&S.ct>Date.now())its.push({id:hsh("ctest"),title:"Coach",text:"Test: zo klinkt je coach-alarm.",at:S.ct,target:"coach",type:"coachalarm"});if(!c.on)return;var now=Date.now(),txt=["Hoe gaat je ochtend? Zullen we samen kijken wat er nog kan?","Hoe gaat je middag? Even kijken wat je nog kunt oppakken?","Nog een kans om vandaag iets nuttigs te doen. Even praten?"],lc=S.cl||0;
@@ -927,6 +928,7 @@ function memView(){ciSeed();var h='<h1>Wat de coach weet</h1><p class="mut">Dit 
  h+='<div class="card"><label for="mnew">Iets toevoegen</label><textarea id="mnew" rows="2"></textarea><button class="btn s" data-madd="1">Toevoegen</button></div><button class="btn s" data-mx="1" style="margin-top:8px">Terug</button>';return h}
 document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("button");if(!t)return;var d=t.dataset;
  if(d.cio){ciOpen();return}
+ if(geldClick(d))return;
  if(d.hzopen){SK=-1;scr="stuck";render();scrollTo(0,0);return}
  if(d.hzsk!==undefined){SK=+d.hzsk;render();scrollTo(0,0);return}
  if(d.hzback){if(SK>=0){SK=-1;render()}else{scr="start";render()}scrollTo(0,0);return}
@@ -989,6 +991,88 @@ function pairsView(){var ps=S.pairs||[];return'<h1>Mijn vaste paren</h1><p class
 function pairHint(){if(!cur)return"";var n=(cur.n||"").toLowerCase(),p=(S.pairs||[]).filter(function(q){var t=(q.t||"").toLowerCase();return t&&(n.indexOf(t)>-1||t.indexOf(n)>-1)})[0];return p?'<p class="mut" style="margin-top:8px">Doe erbij: '+esc(p.f)+'</p>':""}
 var PM=["Leg je kleren voor morgen klaar","Pak wat je nodig hebt: tas, werkspullen","Leg sleutels, portemonnee en schoenen bij de deur","Laad telefoon, horloge en koptelefoon op","Bereid één basisding voor: waterfles of ontbijt"];
 function pmCard(){var a=(S.pm||{})[ds()]||[];return'<div class="card"><b>Maak morgen makkelijker</b>'+PM.map(function(t,i){return'<label style="display:flex;align-items:center;margin:8px 0 0;font-weight:400"><input type="checkbox" data-hzpm="'+i+'" '+(a.indexOf(i)>-1?'checked ':'')+'style="width:auto;margin:0 10px 0 0">'+esc(t)+'</label>'}).join("")+'</div>'}
+
+
+/* ===== Geld ===== */
+var GSUB="",GF=null,GO=0,POTS=["Boodschappen","Vrij besteden","Auto","Selena","Overig"];
+function gd(){if(!S.g)S.g={sd:20,ex:[],fl:[],inc:[],pd:{},vb:{},nt:{on:true,t:"10:00"}};return S.g}
+function gp2(n){return String(n).padStart(2,"0")}
+function gAmt(t){t=String(t||"").replace(/[€\s]/g,"");if(!t)return null;if(t.indexOf(",")>-1)t=t.replace(/\./g,"").replace(",",".");else if(/^\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,"");var v=parseFloat(t);return isNaN(v)?null:Math.round(v*100)}
+function eur(c){var n=Math.abs(c)/100;return(c<0?"-":"")+"€ "+(c%100===0?n.toLocaleString("nl-NL"):n.toLocaleString("nl-NL",{minimumFractionDigits:2,maximumFractionDigits:2}))}
+function amtTxt(c){return c==null?"":(c%100===0?String(c/100):(c/100).toFixed(2).replace(".",","))}
+function gPer(o){var g=gd(),sd=g.sd||20,d=zdt(ds()),m=d.getMonth();if(d.getDate()<sd)m--;m+=o||0;var s=new Date(d.getFullYear(),m,sd,12),n=new Date(d.getFullYear(),m+1,sd,12);return{s:dstr(s),e:dstr(addDays(n,-1)),sd:s,ns:n}}
+function gWk(){var d=zdt(ds());d.setDate(d.getDate()-d.getDay());return dstr(d)}
+function gCharge(f,p){var dd=Math.max(1,Math.min(31,+f.day||1));for(var i=0;i<2;i++){var y=p.sd.getFullYear(),mo=p.sd.getMonth()+i,c=new Date(y,mo,Math.min(dd,new Date(y,mo+1,0).getDate()),12);if(c>=p.sd&&c<p.ns)return c}return null}
+function gAct(f,c){if(!c)return false;var ym=c.getFullYear()+"-"+gp2(c.getMonth()+1);return(!f.from||ym>=f.from)&&(!f.to||ym<=f.to)}
+function gFl(p){return gd().fl.map(function(f){var c=gCharge(f,p);return{f:f,c:c,act:gAct(f,c)}}).sort(function(a,b){return(a.c?a.c.getTime():0)-(b.c?b.c.getTime():0)})}
+function gSum(a,fn){return a.reduce(function(s,x){return s+fn(x)},0)}
+function gVb(){var g=gd(),p=gPer(0),tot=0;Object.keys(g.vb).forEach(function(k){if(k<=p.s)tot+=g.vb[k]});var sp=gSum(g.ex.filter(function(x){return x.p=="Vrij besteden"}),function(x){return x.a}),spP=gSum(g.ex.filter(function(x){return x.p=="Vrij besteden"&&x.d>=p.s}),function(x){return x.a});return{left:tot-sp,of:tot-sp+spP}}
+function gWl(){var g=gd(),w=gWk();return(g.wk||0)-gSum(g.ex.filter(function(x){return x.p=="Boodschappen"&&x.d>=w}),function(x){return x.a})}
+function gNeg(c){return c<0?' style="color:#ff8a80"':''}
+function gShort(k){var d=zdt(k);return d.toLocaleDateString("nl-NL",{day:"numeric",month:"short"})}
+function geldTab(){var g=gd(),p=gPer(0),vb=gVb(),fl=gFl(p),pd=g.pd[p.s]||[],open=fl.filter(function(x){return x.act&&pd.indexOf(x.f.id)<0}),h='<h1>Geld</h1>';
+ if(g.wk==null)return h+'<div class="card" style="margin-top:12px"><button class="btn" data-mgset="1">Stel je bedragen in</button></div>';
+ h+='<div class="card" style="margin-top:12px"><p class="mut" style="margin:0">Weekgeld, nog over</p><div style="font-size:40px;font-weight:800;line-height:1.2"'+gNeg(gWl())+'>'+eur(gWl())+'</div><p class="mut" style="margin:4px 0 0">van '+eur(g.wk)+' <button class="sm s" data-mgset="1" style="margin-left:6px">Aanpassen</button></p></div>';
+ h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px"><div class="card"><p class="mut" style="margin:0">Vrij besteden</p><div style="font-size:26px;font-weight:800"'+gNeg(vb.left)+'>'+eur(vb.left)+'</div><p class="mut" style="margin:4px 0 0">van '+eur(vb.of)+'</p></div><div class="card"><p class="mut" style="margin:0">Vaste lasten nog</p><div style="font-size:26px;font-weight:800">'+eur(gSum(open,function(x){return x.f.a}))+'</div><p class="mut" style="margin:4px 0 0">'+open.length+' open</p></div></div>';
+ h+='<button class="btn" data-mgex="1" style="margin-top:14px">Uitgave</button>';
+ var rc=g.ex.slice().sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:(a.id<b.id?1:-1)}).slice(0,8);
+ if(rc.length)h+='<div class="stack" style="margin-top:12px">'+rc.map(function(x){return'<button class="btn s" data-mgexe="'+x.id+'" style="text-align:left;display:flex;justify-content:space-between;gap:8px"><span>'+esc(x.p)+(x.n?' · '+esc(x.n):'')+' <span class="mut">'+gShort(x.d)+'</span></span><b>'+eur(x.a)+'</b></button>'}).join("")+'</div>';
+ h+='<div class="stack" style="margin-top:14px"><button class="btn s" data-mgsub="vl">Vaste lasten</button><button class="btn s" data-mgsub="inc">Inkomsten</button><button class="btn s" data-mgsub="ov">Overzicht</button></div>';
+ return h}
+function gSub(){var g=gd(),p=gPer(0),h='<button class="btn s" data-mgx="1" style="margin-bottom:10px">Terug</button>';
+ if(GSUB=="vl"){var fl=gFl(p),pd=g.pd[p.s]||[];h+='<h1>Vaste lasten</h1><p class="mut">'+gShort(p.s)+' – '+gShort(p.e)+'</p><div class="card">';
+  if(!fl.length)h+='<p class="mut">Nog geen vaste lasten.</p>';
+  fl.forEach(function(x){var f=x.f,dn=pd.indexOf(f.id)>-1;h+='<div class="row" style="flex-wrap:nowrap;align-items:center;margin-bottom:6px'+(x.act?'':';opacity:.45')+'">'+(x.act?'<button class="sm s" data-mgpd="'+f.id+'" aria-label="Betaald" style="min-width:44px">'+(dn?'●':'○')+'</button>':'<span style="min-width:44px"></span>')+'<button class="btn s" data-mgfle="'+f.id+'" style="flex:1;text-align:left;display:flex;justify-content:space-between;gap:8px;padding:10px"><span'+(dn?' style="text-decoration:line-through"':'')+'>'+esc(f.n)+' <span class="mut">'+(f.day||"")+'e'+(f.from?' · v.a. '+f.from:'')+(f.to?' · t/m '+f.to:'')+'</span></span><b>'+eur(f.a)+'</b></button></div>'});
+  return h+'</div><button class="btn" data-mgfl="1">Toevoegen</button><button class="btn s" data-mgpaste="1" style="margin-top:8px">Plakken</button>'}
+ if(GSUB=="inc"){h+='<h1>Inkomsten</h1><div class="card">';var ic2=g.inc.slice().sort(function(a,b){return a.d<b.d?1:-1}).slice(0,24);
+  if(!ic2.length)h+='<p class="mut">Nog geen inkomsten.</p>';
+  ic2.forEach(function(x){h+='<button class="btn s" data-mginc="'+x.id+'" style="text-align:left;display:flex;justify-content:space-between;gap:8px;margin-bottom:6px"><span>'+esc(x.n)+' <span class="mut">'+gShort(x.d)+'</span></span><b>'+eur(x.a)+'</b></button>'});
+  return h+'</div><button class="btn" data-mginc="new">Toevoegen</button>'}
+ var q=gPer(GO),inn=gSum(g.inc.filter(function(x){return x.d>=q.s&&x.d<=q.e&&!x.kb}),function(x){return x.a}),kb=gSum(g.inc.filter(function(x){return x.d>=q.s&&x.d<=q.e&&x.kb}),function(x){return x.a}),vl=gSum(gFl(q).filter(function(x){return x.act}),function(x){return x.f.a}),ux=gSum(g.ex.filter(function(x){return x.d>=q.s&&x.d<=q.e}),function(x){return x.a}),out=vl+ux;
+ function row(a,b,s){return'<div class="row" style="justify-content:space-between;margin-bottom:8px"><span>'+a+'</span><b'+(s||"")+'>'+b+'</b></div>'}
+ return h+'<h1>Overzicht</h1><div class="row" style="flex-wrap:nowrap;align-items:center;justify-content:space-between"><button class="sm s" data-mgpv="-1" aria-label="Vorige periode">‹</button><span>'+gShort(q.s)+' – '+gShort(q.e)+'</span><button class="sm s" data-mgpv="1" aria-label="Volgende periode">›</button></div><div class="card" style="margin-top:10px">'+row("Erin",eur(inn))+row("Kinderbijslag",eur(kb))+row("Eruit",eur(out))+row("Over",eur(inn+kb-out),gNeg(inn+kb-out))+row("Over zonder kinderbijslag",eur(inn-out),gNeg(inn-out))+'</div>'}
+function gErr(){return GF.err?'<p style="color:#ff8a80;margin:8px 0 0">'+esc(GF.err)+'</p>':''}
+function gIn(id,lb,ph,t,extra){return'<label for="mg_'+id+'">'+lb+'</label><input id="mg_'+id+'" data-mgf="'+id+'" type="'+(t||"text")+'" '+(t=="text"||!t?'autocomplete="off" ':'')+(extra||"")+' placeholder="'+(ph||"")+'" value="'+esc((GF.v||{})[id]||"")+'">'}
+function gBtns(del){return gErr()+'<button class="btn" data-mgsave="1" style="margin-top:12px">Opslaan</button>'+(del?'<button class="btn s" data-mgdel="1" style="margin-top:8px">'+(GF.cd?'Zeker weten? Tik nog een keer':'Verwijderen')+'</button>':'')+'<button class="btn s" data-mgcancel="1" style="margin-top:8px;border:0;color:var(--mut)">Annuleren</button>'}
+function gForm(){var t=GF.type,h="";
+ if(t=="ex"){h='<h1>'+(GF.id?'Uitgave aanpassen':'Uitgave')+'</h1>'+gIn("a","Bedrag","0,00","text",'inputmode="decimal"')+'<div class="chips" style="margin-top:12px">'+POTS.map(function(p){return'<button data-mgpot="'+p+'" aria-pressed="'+(GF.p==p)+'" style="--c:var(--ac)">'+p+'</button>'}).join("")+'</div>'+gIn("n","Notitie (mag leeg)","")+gBtns(!!GF.id)}
+ else if(t=="fl")h='<h1>'+(GF.id?'Vaste last aanpassen':'Vaste last')+'</h1>'+gIn("n","Naam","")+gIn("a","Bedrag","0,00","text",'inputmode="decimal"')+gIn("day","Dag van de maand","1 tot 31","number",'min="1" max="31"')+gIn("from","Vanaf maand (mag leeg)","","month")+gIn("to","Tot en met maand (mag leeg)","","month")+gBtns(!!GF.id);
+ else if(t=="inc")h='<h1>'+(GF.id?'Inkomst aanpassen':'Inkomst')+'</h1>'+gIn("n","Naam","")+gIn("a","Bedrag","0,00","text",'inputmode="decimal"')+gIn("d","Datum","","date")+'<div class="chips" style="margin-top:12px;grid-template-columns:1fr"><button data-mgkb="1" aria-pressed="'+!!GF.kb+'" style="--c:var(--ac)">Kinderbijslag (apart)</button></div>'+gBtns(!!GF.id);
+ else if(t=="paste")h='<h1>Plakken</h1><label for="mg_t">naam;bedrag;dag;vanaf;tot</label><textarea id="mg_t" data-mgf="t" rows="10" placeholder="naam;bedrag;dag;vanaf;tot">'+esc((GF.v||{}).t||"")+'</textarea>'+gErr()+'<button class="btn" data-mgpgo="1" style="margin-top:12px">Toevoegen</button><button class="btn s" data-mgcancel="1" style="margin-top:8px;border:0;color:var(--mut)">Annuleren</button>';
+ else if(t=="set")h='<h1>Instellingen</h1>'+gIn("wk","Weekgeld per week","0,00","text",'inputmode="decimal"')+gIn("vb","Vrij besteden, deze periode","0,00","text",'inputmode="decimal"')+gIn("sd","Startdag periode","20","number",'min="1" max="28"')+'<div class="chips" style="margin-top:12px;grid-template-columns:1fr"><button data-mgnt="1" aria-pressed="'+!!GF.nt+'" style="--c:var(--ac)">Melding op zondag</button></div>'+gIn("t","Tijd van de melding","","time")+gBtns(false);
+ return h}
+function mgRead(){document.querySelectorAll("[data-mgf]").forEach(function(el){GF.v=GF.v||{};GF.v[el.dataset.mgf]=el.value})}
+function mgOpen(f,back){GF=f;GF.v=GF.v||{};GF.back=back||"start";scr="gform";render();scrollTo(0,0);if(f.type=="ex"&&!f.id)setTimeout(function(){var e=document.getElementById("mg_a");if(e)e.focus()},150)}
+function mgBack(){var b=GF&&GF.back||"start";GF=null;scr=b;render();scrollTo(0,0)}
+function mgPaste(t){var g=gd(),ok=0,sk=0;String(t||"").split(/\r?\n/).forEach(function(l){l=l.trim();if(!l)return;var q=l.split(";").map(function(x){return x.trim()}),a=gAmt(q[1]),dd=parseInt(q[2]);function mo(s){if(!s)return"";var m=s.match(/^(\d{4})-(\d{1,2})$/);if(m)return m[1]+"-"+gp2(+m[2]);m=s.match(/^(\d{1,2})-(\d{4})$/);return m?m[2]+"-"+gp2(+m[1]):null}var fr=mo(q[3]),to=mo(q[4]);if(!q[0]||a==null||!(dd>=1&&dd<=31)||fr===null||to===null){sk++;return}if(g.fl.some(function(f){return f.n==q[0]&&f.a==a&&f.day==dd})){sk++;return}g.fl.push({id:"f"+Date.now()+ok,n:q[0],a:a,day:dd,from:fr,to:to});ok++});save();return{ok:ok,sk:sk}}
+function geldClick(d){var g=gd();
+ if(d.mgset){mgOpen({type:"set",nt:!!g.nt.on,v:{wk:amtTxt(g.wk),vb:amtTxt(g.vb[gPer(0).s]),sd:String(g.sd||20),t:g.nt.t||"10:00"}},"start");return true}
+ if(d.mgex){mgOpen({type:"ex",p:g.lp||"Boodschappen",v:{}},"start");return true}
+ if(d.mgexe){var x=g.ex.filter(function(e){return e.id==d.mgexe})[0];if(x)mgOpen({type:"ex",id:x.id,p:x.p,v:{a:amtTxt(x.a),n:x.n||""}},"start");return true}
+ if(d.mgsub){GSUB=d.mgsub;GO=0;scr="gsub";render();scrollTo(0,0);return true}
+ if(d.mgx){scr="start";GSUB="";render();scrollTo(0,0);return true}
+ if(d.mgpv){GO+=+d.mgpv;render();return true}
+ if(d.mgpd){var p=gPer(0).s,a=g.pd[p]=g.pd[p]||[],i=a.indexOf(d.mgpd);if(i>-1)a.splice(i,1);else a.push(d.mgpd);save();render();return true}
+ if(d.mgfl){mgOpen({type:"fl",v:{}},"gsub");return true}
+ if(d.mgfle){var f=g.fl.filter(function(e){return e.id==d.mgfle})[0];if(f)mgOpen({type:"fl",id:f.id,v:{n:f.n,a:amtTxt(f.a),day:String(f.day||""),from:f.from||"",to:f.to||""}},"gsub");return true}
+ if(d.mginc){var n=d.mginc=="new",x2=n?null:g.inc.filter(function(e){return e.id==d.mginc})[0];mgOpen(x2?{type:"inc",id:x2.id,kb:!!x2.kb,v:{n:x2.n,a:amtTxt(x2.a),d:x2.d}}:{type:"inc",v:{d:ds()}},"gsub");return true}
+ if(d.mgpaste){mgOpen({type:"paste",v:{}},"gsub");return true}
+ if(!GF)return false;
+ if(d.mgpot){mgRead();GF.p=d.mgpot;render();return true}
+ if(d.mgkb){mgRead();GF.kb=!GF.kb;render();return true}
+ if(d.mgnt){mgRead();GF.nt=!GF.nt;render();return true}
+ if(d.mgcancel){mgBack();return true}
+ if(d.mgdel){if(!GF.cd){GF.cd=1;mgRead();render();return true}var k=GF.type=="ex"?"ex":GF.type=="fl"?"fl":"inc";g[k]=g[k].filter(function(e){return e.id!=GF.id});save();mgBack();return true}
+ if(d.mgpgo){mgRead();var r=mgPaste((GF.v||{}).t);GF.err=r.ok+" toegevoegd"+(r.sk?", "+r.sk+" overgeslagen":"");if(r.ok){GF=null;scr="gsub";render();return true}render();return true}
+ if(d.mgsave){mgRead();var v=GF.v,t=GF.type;GF.err="";
+  if(t=="ex"){var a1=gAmt(v.a);if(a1==null||a1<=0)GF.err="Vul een bedrag in";else{if(GF.id){var e=g.ex.filter(function(z){return z.id==GF.id})[0];if(e){e.a=a1;e.p=GF.p;e.n=(v.n||"").trim()}}else g.ex.push({id:"e"+Date.now(),d:ds(),a:a1,p:GF.p,n:(v.n||"").trim()});g.lp=GF.p}}
+  else if(t=="fl"){var a2=gAmt(v.a),dd=parseInt(v.day);if(!(v.n||"").trim()||a2==null)GF.err="Vul naam en bedrag in";else if(!(dd>=1&&dd<=31))GF.err="Vul een dag tussen 1 en 31 in";else{var o={n:v.n.trim(),a:a2,day:dd,from:v.from||"",to:v.to||""};if(GF.id){var f2=g.fl.filter(function(z){return z.id==GF.id})[0];if(f2)Object.assign(f2,o)}else{o.id="f"+Date.now();g.fl.push(o)}}}
+  else if(t=="inc"){var a3=gAmt(v.a);if(!(v.n||"").trim()&&!GF.kb)GF.err="Vul een naam in";else if(a3==null)GF.err="Vul een bedrag in";else if(!v.d)GF.err="Kies een datum";else{var o2={n:(v.n||"").trim()||"Kinderbijslag",a:a3,d:v.d,kb:!!GF.kb};if(GF.id){var i2=g.inc.filter(function(z){return z.id==GF.id})[0];if(i2)Object.assign(i2,o2)}else{o2.id="i"+Date.now();g.inc.push(o2)}}}
+  else if(t=="set"){var w=gAmt(v.wk),vb2=gAmt(v.vb),sd=parseInt(v.sd);if(w==null||vb2==null)GF.err="Vul beide bedragen in";else if(!(sd>=1&&sd<=28))GF.err="Startdag tussen 1 en 28";else{g.sd=sd;g.wk=w;g.vb[gPer(0).s]=vb2;g.nt={on:!!GF.nt,t:v.t||"10:00"}}}
+  if(GF.err){render();return true}
+  save();nativeSync(true);mgBack();return true}
+ return false}
+function geldRem(days,its){var g=S.g;if(!g||g.wk==null||!g.nt||!g.nt.on)return;var now=Date.now(),t=tmin(g.nt.t||"10:00");days.forEach(function(k){if(zdt(k).getDay()!=0)return;var at=evMs(k,t);if(at>now)its.push({id:hsh("gw"+k),title:"Geld",text:"Zet je weekgeld over naar Boodschappen",at:at,target:"geld"})})}
 
 /* ===== Doelen ===== */
 function goalGet(id){return(S.goals||[]).filter(function(g){return g.id==id})[0]}
