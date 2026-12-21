@@ -1038,7 +1038,7 @@ function geldTab(){var g=gd(),p=gPer(0),vb=gVb(),fl=gFl(p),pd=g.pd[p.s]||[],open
  h+='<div class="card" data-mgcard="week" style="margin-top:12px"><p class="mut" style="margin:0">Weekgeld, nog over</p><div style="font-size:40px;font-weight:800;line-height:1.2"'+gNeg(gWl())+'>'+eur(gWl())+'</div><p class="mut" style="margin:4px 0 0">van '+eur(g.wk)+' <button class="sm s" data-mgset="1" style="margin-left:6px">Aanpassen</button></p></div>';
  var vlOpen=gSum(open,function(x){return x.f.a});
  h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px"><div class="card" data-mgcard="vb"><p class="mut" style="margin:0">Vrij besteden</p><div style="font-size:26px;font-weight:800"'+gNeg(vb.left)+'>'+eur(vb.left)+'</div><p class="mut" style="margin:4px 0 0">van '+eur(vb.of)+'</p></div>'+(g.sal==null?'<div class="card"><p class="mut" style="margin:0">Maandbudget</p><button class="btn s" data-mgsal="1" style="margin-top:8px">Instellen</button></div>':'<div class="card"><p class="mut" style="margin:0">Maandbudget</p><div style="font-size:26px;font-weight:800"'+gNeg(g.sal)+'>'+eur(g.sal)+'</div><p class="mut" style="margin:4px 0 0"><button class="sm s" data-mgsal="1">Aanpassen</button></p></div>')+'</div>';
- h+='<div class="card" data-mgcard="vl" style="margin-top:12px"><p class="mut" style="margin:0">Vaste lasten nog</p><div style="font-size:26px;font-weight:800">'+eur(vlOpen)+'</div><p class="mut" style="margin:4px 0 0">'+open.length+' open</p></div>';
+ h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">'+(g.ing==null?'<div class="card"><p class="mut" style="margin:0">ING (vaste lasten)</p><button class="btn s" data-mging="1" style="margin-top:8px">Instellen</button></div>':'<div class="card"><p class="mut" style="margin:0">ING (vaste lasten)</p><div style="font-size:26px;font-weight:800"'+gNeg(g.ing)+'>'+eur(g.ing)+'</div><p class="mut" style="margin:4px 0 0"><button class="sm s" data-mging="1">Aanpassen</button></p></div>')+'<div class="card" data-mgcard="vl"><p class="mut" style="margin:0">Vaste lasten nog</p><div style="font-size:26px;font-weight:800">'+eur(vlOpen)+'</div><p class="mut" style="margin:4px 0 0">'+open.length+' open</p></div></div>';
  h+='<button class="btn" data-mgex="1" style="margin-top:14px">Uitgave</button>';
  var rc=g.ex.slice().sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:(a.id<b.id?1:-1)}).slice(0,8);
  if(rc.length)h+='<div class="stack" style="margin-top:12px">'+rc.map(function(x){return'<button class="btn s" data-mgexe="'+x.id+'" style="text-align:left;display:flex;justify-content:space-between;gap:8px"><span>'+esc(pl(x.p))+(x.n?' · '+esc(x.n):'')+' <span class="mut">'+gShort(x.d)+'</span></span><b>'+eur(x.a)+'</b></button>'}).join("")+'</div>';
@@ -1069,7 +1069,7 @@ function gForm(){var t=GF.type,h="";
  else if(t=="fl")h='<h1>'+(GF.id?'Vaste last aanpassen':'Vaste last')+'</h1>'+gIn("n","Naam","")+gIn("a","Bedrag","0,00","text",'inputmode="decimal"')+gIn("day","Dag van de maand","1 tot 31","number",'min="1" max="31"')+gIn("from","Vanaf maand (mag leeg)","","month")+gIn("to","Tot en met maand (mag leeg)","","month")+gBtns(!!GF.id);
  else if(t=="inc")h='<h1>'+(GF.id?'Inkomst aanpassen':'Inkomst')+'</h1>'+gIn("n","Naam","")+gIn("a","Bedrag","0,00","text",'inputmode="decimal"')+gIn("d","Datum","","date")+'<div class="chips" style="margin-top:12px;grid-template-columns:1fr"><button data-mgkb="1" aria-pressed="'+!!GF.kb+'" style="--c:var(--ac)">Kinderbijslag (apart)</button></div>'+gBtns(!!GF.id);
  else if(t=="paste")h='<h1>Plakken</h1><label for="mg_t">naam;bedrag;dag;vanaf;tot</label><textarea id="mg_t" data-mgf="t" rows="10" placeholder="naam;bedrag;dag;vanaf;tot">'+esc((GF.v||{}).t||"")+'</textarea>'+gErr()+'<button class="btn" data-mgpgo="1" style="margin-top:12px">Toevoegen</button><button class="btn s" data-mgcancel="1" style="margin-top:8px;border:0;color:var(--mut)">Annuleren</button>';
- else if(t=="sal")h='<h1>Maandbudget</h1>'+gIn("s","Bedrag","0,00","text",'inputmode="decimal"')+'<div class="chips" style="margin-top:12px"><button data-mgmode="0" aria-pressed="'+!GF.add+'" style="--c:var(--ac)">Nieuw saldo</button><button data-mgmode="1" aria-pressed="'+!!GF.add+'" style="--c:var(--ac)">Erbij</button></div>'+gBtns(false);
+ else if(t=="sal")h='<h1>'+(GF.key=="ing"?'ING (vaste lasten)':'Maandbudget')+'</h1>'+gIn("s","Bedrag","0,00","text",'inputmode="decimal"')+'<div class="chips" style="margin-top:12px">'+["Nieuw saldo","Erbij","Eraf"].map(function(n,i){return'<button data-mgmode="'+i+'" aria-pressed="'+((GF.mode||0)==i)+'" style="--c:var(--ac)">'+n+'</button>'}).join("")+'</div>'+gBtns(false);
  else if(t=="set")h='<h1>Instellingen</h1>'+gIn("wk","Weekgeld per week","0,00","text",'inputmode="decimal"')+gIn("vb","Vrij besteden, deze periode","0,00","text",'inputmode="decimal"')+gIn("sd","Startdag periode","20","number",'min="1" max="28"')+'<div class="chips" style="margin-top:12px;grid-template-columns:1fr"><button data-mgnt="1" aria-pressed="'+!!GF.nt+'" style="--c:var(--ac)">Melding op zondag</button></div>'+gIn("t","Tijd van de melding","","time")+gBtns(false);
  return h}
 function mgRead(){document.querySelectorAll("[data-mgf]").forEach(function(el){GF.v=GF.v||{};GF.v[el.dataset.mgf]=el.value})}
@@ -1078,7 +1078,8 @@ function mgBack(){var b=GF&&GF.back||"start";GF=null;scr=b;render();scrollTo(0,0
 function mgPaste(t){var g=gd(),ok=0,sk=0;String(t||"").split(/\r?\n/).forEach(function(l){l=l.trim();if(!l)return;var q=l.split(";").map(function(x){return x.trim()}),a=gAmt(q[1]),dd=parseInt(q[2]);function mo(s){if(!s)return"";var m=s.match(/^(\d{4})-(\d{1,2})$/);if(m)return m[1]+"-"+gp2(+m[2]);m=s.match(/^(\d{1,2})-(\d{4})$/);return m?m[2]+"-"+gp2(+m[1]):null}var fr=mo(q[3]),to=mo(q[4]);if(!q[0]||a==null||!(dd>=1&&dd<=31)||fr===null||to===null){sk++;return}if(g.fl.some(function(f){return f.n==q[0]&&f.a==a&&f.day==dd})){sk++;return}g.fl.push({id:"f"+Date.now()+ok,n:q[0],a:a,day:dd,from:fr,to:to});ok++});save();return{ok:ok,sk:sk}}
 function geldClick(d){var g=gd();
  if(d.mgset){mgOpen({type:"set",nt:!!g.nt.on,v:{wk:amtTxt(g.wk),vb:amtTxt(g.vb[gPer(0).s]),sd:String(g.sd||20),t:g.nt.t||"10:00"}},"start");return true}
- if(d.mgsal){mgOpen({type:"sal",v:{s:amtTxt(g.sal)}},"start");return true}
+ if(d.mgsal){mgOpen({type:"sal",key:"sal",v:{s:amtTxt(g.sal)}},"start");return true}
+ if(d.mging){mgOpen({type:"sal",key:"ing",v:{s:amtTxt(g.ing)}},"start");return true}
  if(d.mgex){mgOpen({type:"ex",p:g.lp||"Boodschappen",v:{}},"start");return true}
  if(d.mgexe){var x=g.ex.filter(function(e){return e.id==d.mgexe})[0];if(x)mgOpen({type:"ex",id:x.id,p:x.p,v:{a:amtTxt(x.a),n:x.n||""}},scr=="gsub"?"gsub":"start");return true}
  if(d.mgpl=="vl"){GSUB="vl";scr="gsub";render();scrollTo(0,0);return true}
@@ -1087,14 +1088,14 @@ function geldClick(d){var g=gd();
  if(d.mgx){scr="start";GSUB="";render();scrollTo(0,0);return true}
  if(d.mgpv){GO+=+d.mgpv;render();return true}
  if(d.mgpaid){GPAID=!GPAID;render();return true}
- if(d.mgpd){var p=gPer(0).s,a=g.pd[p]=g.pd[p]||[],i=a.indexOf(d.mgpd),fx=g.fl.filter(function(e){return e.id==d.mgpd})[0];if(i>-1){a.splice(i,1);if(fx&&g.sal!=null)g.sal+=fx.a}else{a.push(d.mgpd);if(fx&&g.sal!=null)g.sal-=fx.a}if(g.sal!=null)g.sald=ds();save();render();return true}
+ if(d.mgpd){var p=gPer(0).s,a=g.pd[p]=g.pd[p]||[],i=a.indexOf(d.mgpd),fx=g.fl.filter(function(e){return e.id==d.mgpd})[0];if(i>-1){a.splice(i,1);if(fx&&g.ing!=null)g.ing+=fx.a}else{a.push(d.mgpd);if(fx&&g.ing!=null)g.ing-=fx.a}save();render();return true}
  if(d.mgfl){mgOpen({type:"fl",v:{}},"gsub");return true}
  if(d.mgfle){var f=g.fl.filter(function(e){return e.id==d.mgfle})[0];if(f)mgOpen({type:"fl",id:f.id,v:{n:f.n,a:amtTxt(f.a),day:String(f.day||""),from:f.from||"",to:f.to||""}},"gsub");return true}
  if(d.mginc){var n=d.mginc=="new",x2=n?null:g.inc.filter(function(e){return e.id==d.mginc})[0];mgOpen(x2?{type:"inc",id:x2.id,kb:!!x2.kb,v:{n:x2.n,a:amtTxt(x2.a),d:x2.d}}:{type:"inc",v:{d:ds()}},"gsub");return true}
  if(d.mgpaste){mgOpen({type:"paste",v:{}},"gsub");return true}
  if(!GF)return false;
  if(d.mgpot){mgRead();GF.p=d.mgpot;render();return true}
- if(d.mgmode){mgRead();GF.add=d.mgmode=="1";render();return true}
+ if(d.mgmode){mgRead();GF.mode=+d.mgmode;render();return true}
  if(d.mgkb){mgRead();GF.kb=!GF.kb;render();return true}
  if(d.mgnt){mgRead();GF.nt=!GF.nt;render();return true}
  if(d.mgcancel){mgBack();return true}
@@ -1104,7 +1105,7 @@ function geldClick(d){var g=gd();
   if(t=="ex"){var a1=gAmt(v.a);if(a1==null||a1<=0)GF.err="Vul een bedrag in";else{if(GF.id){var e=g.ex.filter(function(z){return z.id==GF.id})[0];if(e){e.a=a1;e.p=GF.p;e.n=(v.n||"").trim()}}else g.ex.push({id:"e"+Date.now(),d:ds(),a:a1,p:GF.p,n:(v.n||"").trim()});g.lp=GF.p}}
   else if(t=="fl"){var a2=gAmt(v.a),dd=parseInt(v.day);if(!(v.n||"").trim()||a2==null)GF.err="Vul naam en bedrag in";else if(!(dd>=1&&dd<=31))GF.err="Vul een dag tussen 1 en 31 in";else{var o={n:v.n.trim(),a:a2,day:dd,from:v.from||"",to:v.to||""};if(GF.id){var f2=g.fl.filter(function(z){return z.id==GF.id})[0];if(f2)Object.assign(f2,o)}else{o.id="f"+Date.now();g.fl.push(o)}}}
   else if(t=="inc"){var a3=gAmt(v.a);if(!(v.n||"").trim()&&!GF.kb)GF.err="Vul een naam in";else if(a3==null)GF.err="Vul een bedrag in";else if(!v.d)GF.err="Kies een datum";else{var o2={n:(v.n||"").trim()||"Kinderbijslag",a:a3,d:v.d,kb:!!GF.kb};if(GF.id){var i2=g.inc.filter(function(z){return z.id==GF.id})[0];if(i2)Object.assign(i2,o2)}else{o2.id="i"+Date.now();g.inc.push(o2)}}}
-  else if(t=="sal"){var s1=gAmt(v.s);if(s1==null)GF.err="Vul een bedrag in";else{g.sal=GF.add?(g.sal||0)+s1:s1;g.sald=ds()}}
+  else if(t=="sal"){var s1=gAmt(v.s);if(s1==null)GF.err="Vul een bedrag in";else{var ky=GF.key||"sal",m0=GF.mode||0,cu=g[ky]||0;g[ky]=m0==1?cu+s1:m0==2?cu-s1:s1}}
   else if(t=="set"){var w=gAmt(v.wk),vb2=gAmt(v.vb),sd=parseInt(v.sd);if(w==null||vb2==null)GF.err="Vul beide bedragen in";else if(!(sd>=1&&sd<=28))GF.err="Startdag tussen 1 en 28";else{g.sd=sd;g.wk=w;g.vb[gPer(0).s]=vb2;g.nt={on:!!GF.nt,t:v.t||"10:00"}}}
   if(GF.err){render();return true}
   save();nativeSync(true);mgBack();return true}
