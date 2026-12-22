@@ -1017,7 +1017,7 @@ function pmCard(){var a=(S.pm||{})[ds()]||[];return'<div class="card"><b>Maak mo
 
 
 /* ===== Geld ===== */
-var GSUB="",GF=null,GO=0,GP=null,GPAID=false,POTS=["Boodschappen","Vrij besteden"];function pl(x){return x=="Boodschappen"?"Weekgeld":x}
+var GSUB="",GF=null,GO=0,GP=null,GPAID=false,POTS=["Boodschappen","Vrij besteden","Overig"];function pl(x){return x=="Boodschappen"?"Weekgeld":x}
 function gd(){if(!S.g)S.g={sd:20,ex:[],fl:[],inc:[],pd:{},vb:{},nt:{on:true,t:"10:00"}};return S.g}
 function gp2(n){return String(n).padStart(2,"0")}
 function gAmt(t){t=String(t||"").replace(/[€\s]/g,"");if(!t)return null;if(t.indexOf(",")>-1)t=t.replace(/\./g,"").replace(",",".");else if(/^\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,"");var v=parseFloat(t);return isNaN(v)?null:Math.round(v*100)}
@@ -1100,10 +1100,10 @@ function geldClick(d){var g=gd();
  if(d.mgkb){mgRead();GF.kb=!GF.kb;render();return true}
  if(d.mgnt){mgRead();GF.nt=!GF.nt;render();return true}
  if(d.mgcancel){mgBack();return true}
- if(d.mgdel){if(!GF.cd){GF.cd=1;mgRead();render();return true}var k=GF.type=="ex"?"ex":GF.type=="fl"?"fl":"inc";g[k]=g[k].filter(function(e){return e.id!=GF.id});save();mgBack();return true}
+ if(d.mgdel){if(!GF.cd){GF.cd=1;mgRead();render();return true}if(GF.type=="ex"){var e0=g.ex.filter(function(z){return z.id==GF.id})[0];if(e0&&e0.p=="Overig"&&g.ov!=null)g.ov+=e0.a}var k=GF.type=="ex"?"ex":GF.type=="fl"?"fl":"inc";g[k]=g[k].filter(function(e){return e.id!=GF.id});save();mgBack();return true}
  if(d.mgpgo){mgRead();var r=mgPaste((GF.v||{}).t);GF.err=r.ok+" toegevoegd"+(r.sk?", "+r.sk+" overgeslagen":"");if(r.ok){GF=null;scr="gsub";render();return true}render();return true}
  if(d.mgsave){mgRead();var v=GF.v,t=GF.type;GF.err="";
-  if(t=="ex"){var a1=gAmt(v.a);if(a1==null||a1<=0)GF.err="Vul een bedrag in";else{if(GF.id){var e=g.ex.filter(function(z){return z.id==GF.id})[0];if(e){e.a=a1;e.p=GF.p;e.n=(v.n||"").trim()}}else g.ex.push({id:"e"+Date.now(),d:ds(),a:a1,p:GF.p,n:(v.n||"").trim()});g.lp=GF.p}}
+  if(t=="ex"){var a1=gAmt(v.a);if(a1==null||a1<=0)GF.err="Vul een bedrag in";else{if(GF.id){var e=g.ex.filter(function(z){return z.id==GF.id})[0];if(e){if(e.p=="Overig"&&g.ov!=null)g.ov+=e.a;if(GF.p=="Overig"&&g.ov!=null)g.ov-=a1;e.a=a1;e.p=GF.p;e.n=(v.n||"").trim()}}else{g.ex.push({id:"e"+Date.now(),d:ds(),a:a1,p:GF.p,n:(v.n||"").trim()});if(GF.p=="Overig"&&g.ov!=null)g.ov-=a1}g.lp=GF.p}}
   else if(t=="fl"){var a2=gAmt(v.a),dd=parseInt(v.day);if(!(v.n||"").trim()||a2==null)GF.err="Vul naam en bedrag in";else if(!(dd>=1&&dd<=31))GF.err="Vul een dag tussen 1 en 31 in";else{var o={n:v.n.trim(),a:a2,day:dd,from:v.from||"",to:v.to||""};if(GF.id){var f2=g.fl.filter(function(z){return z.id==GF.id})[0];if(f2)Object.assign(f2,o)}else{o.id="f"+Date.now();g.fl.push(o)}}}
   else if(t=="inc"){var a3=gAmt(v.a);if(!(v.n||"").trim()&&!GF.kb)GF.err="Vul een naam in";else if(a3==null)GF.err="Vul een bedrag in";else if(!v.d)GF.err="Kies een datum";else{var o2={n:(v.n||"").trim()||"Kinderbijslag",a:a3,d:v.d,kb:!!GF.kb};if(GF.id){var i2=g.inc.filter(function(z){return z.id==GF.id})[0];if(i2)Object.assign(i2,o2)}else{o2.id="i"+Date.now();g.inc.push(o2)}}}
   else if(t=="sal"){var s1=gAmt(v.s);if(s1==null)GF.err="Vul een bedrag in";else{var ky=GF.key||"sal",m0=GF.mode||0,cu=g[ky]||0;g[ky]=m0==1?cu+s1:m0==2?cu-s1:s1}}
