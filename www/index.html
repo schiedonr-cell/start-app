@@ -906,7 +906,7 @@ document.addEventListener("input",function(e){if(e.target.id=="acc"){S.th=S.th||
 document.addEventListener("resume",checkTarget);
 var HID=0,NOHOME=0;function hasTyped(){var q=document.querySelectorAll("#app input,#app textarea");for(var i=0;i<q.length;i++){var e=q[i];if(/checkbox|radio|button|range/.test(e.type))continue;if((e.value||"").trim())return true}var c=document.querySelectorAll("#app [contenteditable=true]");for(var j=0;j<c.length;j++)if((c[j].textContent||"").trim())return true;return false}
 document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-mic],input[type=file],[data-pdf],[data-att]"))NOHOME=Date.now()+90000},true);
-document.addEventListener("visibilitychange",function(){if(document.hidden){HID=Date.now();return}if(HID&&Date.now()>NOHOME&&!hasTyped()&&!(tab=="geld"&&Date.now()-HID<1800000)&&["timer","post","after","part","att","edit","blk","note","wkday","close","ci","coach","mem","goals","gform"].indexOf(scr)<0){tab="home";scr="start";HSEL="";HED=false;scrollTo(0,0)}HID=0});
+function navSave(){try{if(tab=="geld"&&scr=="start")localStorage.setItem("startnav",JSON.stringify({t:"geld",at:Date.now()}));else localStorage.removeItem("startnav")}catch(e){}}window.addEventListener("pagehide",navSave);document.addEventListener("visibilitychange",function(){if(document.hidden){navSave();HID=Date.now();return}if(HID&&Date.now()>NOHOME&&!hasTyped()&&!(tab=="geld"&&Date.now()-HID<1800000)&&["timer","post","after","part","att","edit","blk","note","wkday","close","ci","coach","mem","goals","gform"].indexOf(scr)<0){tab="home";scr="start";HSEL="";HED=false;scrollTo(0,0)}HID=0});
 document.addEventListener("visibilitychange",function(){if(!document.hidden){if(scr=="timer"&&T&&!paused){tcalc();tick()}autoFill();autoPlace();save();calSoon();checkTarget();if(NP)NP.refreshWidget().catch(function(){});render()}});
 
 /* ===== Check-in, coach-geheugen, stippen ===== */
@@ -1224,6 +1224,7 @@ document.addEventListener("click",function(e){var t=e.target.closest&&e.target.c
 document.addEventListener("input",function(e){if(e.target.id=="cin")CDRAFT=e.target.value});
 document.addEventListener("change",function(e){var el=e.target;if(!el.dataset||!el.dataset.gf)return;var a=el.dataset.gf.split("|"),g=goalGet(a[0]);if(!g)return;var v=el.value;if(a[1]=="ease")v=Math.min(10,Math.max(0,+v||0));else if(a[1]=="hm"){v=Math.min(30,Math.max(1,+v||5))}else if(a[1]!="by"&&a[1]!="rt")v=v.trim();g[a[1]]=v;if(a[1]=="hn"||a[1]=="hm"||a[1]=="hs"||a[1]=="rt")goalSave(g);else{save();nativeSync(true)}});
 applyTheme();
+try{var nv=JSON.parse(localStorage.getItem("startnav")||"null");if(nv&&nv.t=="geld"&&Date.now()-nv.at<1800000){tab="geld";scr="start"}}catch(e){}
 render();
 route();
 checkTarget();
