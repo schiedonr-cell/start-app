@@ -230,7 +230,7 @@ function due(x){if(x.k=="taak")return tdate(x)==ds()&&since(x.id)>0;return x.iv?
 function score(x){return x.iv?since(x.id)/x.iv:Math.min(since(x.id),14)/7}
 function ranked(f){var c=S.items.filter(function(x){return x.l<=S.en&&due(x)&&f(x)});c.sort(function(a,b){return(score(b)-score(a))||(Math.random()-.5)});return c}
 function pick(){return ranked(function(x){return skip.indexOf(x.id)<0})[0]||null}
-function render(){
+function render(){try{navSave()}catch(e){}
  if(REM&&!busy()){var rd=REM;REM=null;applyRemote(rd);return}
  var h="",cls="";
  if(scr=="edit")h=edit();else if(scr=="blk")h=blkEd();else if(scr=="note")h=noteEd();else if(scr=="wkday")h=wkDay();else if(scr=="close")h=closeEd();else if(scr=="ci")h=ciView();else if(scr=="coach")h=coachView();else if(scr=="mem")h=memView();else if(scr=="goals")h=goalsView();else if(scr=="stuck")h=stuckView();else if(scr=="gsub")h=gSub();else if(scr=="gform")h=gForm();else if(scr=="pairs")h=pairsView();else if(scr=="tidy")h=tidyView();else if(scr=="start"&&PG[tab])h=PG[tab]();
@@ -906,7 +906,7 @@ document.addEventListener("input",function(e){if(e.target.id=="acc"){S.th=S.th||
 document.addEventListener("resume",checkTarget);
 var HID=0,NOHOME=0;function hasTyped(){var q=document.querySelectorAll("#app input,#app textarea");for(var i=0;i<q.length;i++){var e=q[i];if(/checkbox|radio|button|range/.test(e.type))continue;if((e.value||"").trim())return true}var c=document.querySelectorAll("#app [contenteditable=true]");for(var j=0;j<c.length;j++)if((c[j].textContent||"").trim())return true;return false}
 document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-mic],input[type=file],[data-pdf],[data-att]"))NOHOME=Date.now()+90000},true);
-function navSave(){try{if(tab=="geld"&&scr=="start")localStorage.setItem("startnav",JSON.stringify({t:"geld",at:Date.now()}));else localStorage.removeItem("startnav")}catch(e){}}window.addEventListener("pagehide",navSave);document.addEventListener("visibilitychange",function(){if(document.hidden){navSave();HID=Date.now();return}if(HID&&Date.now()>NOHOME&&!hasTyped()&&!(tab=="geld"&&Date.now()-HID<1800000)&&["timer","post","after","part","att","edit","blk","note","wkday","close","ci","coach","mem","goals","gform"].indexOf(scr)<0){tab="home";scr="start";HSEL="";HED=false;scrollTo(0,0)}HID=0});
+function navSave(){try{if(tab=="geld"&&scr!="timer")localStorage.setItem("startnav",JSON.stringify({t:"geld",at:Date.now()}));else localStorage.removeItem("startnav")}catch(e){}}window.addEventListener("pagehide",navSave);document.addEventListener("visibilitychange",function(){if(document.hidden){navSave();HID=Date.now();return}if(HID&&Date.now()>NOHOME&&!hasTyped()&&!(tab=="geld"&&Date.now()-HID<1800000)&&["timer","post","after","part","att","edit","blk","note","wkday","close","ci","coach","mem","goals","gform"].indexOf(scr)<0){tab="home";scr="start";HSEL="";HED=false;scrollTo(0,0)}HID=0});
 document.addEventListener("visibilitychange",function(){if(!document.hidden){if(scr=="timer"&&T&&!paused){tcalc();tick()}autoFill();autoPlace();save();calSoon();checkTarget();if(NP)NP.refreshWidget().catch(function(){});render()}});
 
 /* ===== Check-in, coach-geheugen, stippen ===== */
