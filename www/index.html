@@ -169,24 +169,30 @@ nav button[aria-current=true]{color:var(--ac);background:color-mix(in srgb,var(-
 .hd{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 textarea.cpb{font-size:12px;height:90px}
 
-/* Taken: vier vakken, uitsluitend op het takenbord */
-.task-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.task-actions .btn{min-height:54px;padding:12px 6px;font-size:17px}
-.task-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch}
-.task-bucket{--tone:#b76a6b;min-width:0;min-height:196px;border-radius:20px;padding:10px 9px 12px;border:1px solid color-mix(in srgb,var(--tone) 35%,var(--ln));border-top:5px solid var(--tone);background:color-mix(in srgb,var(--tone) 12%,var(--sf))}
+/* Taken: vier even hoge, zelfstandig scrollbare vakken */
+#app.task-screen{height:100%;height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:0;gap:10px;padding-bottom:12px;overflow:hidden}
+.task-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0}
+.task-top .sm{min-height:40px;padding:8px 10px}
+.task-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;flex-shrink:0}
+.task-actions .btn{min-height:48px;padding:10px 6px;font-size:16px}
+.task-hint{flex-shrink:0;font-size:13px;line-height:1.25}
+.task-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:10px;flex:1;min-height:0;overflow:hidden}
+.task-bucket{--tone:#b76a6b;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden;border-radius:20px;padding:8px;border:1px solid color-mix(in srgb,var(--tone) 35%,var(--ln));border-top:5px solid var(--tone);background:color-mix(in srgb,var(--tone) 12%,var(--sf))}
 .task-bucket[data-bk="1"]{--tone:#b58a43}
 .task-bucket[data-bk="2"]{--tone:#628eae}
 .task-bucket[data-bk="3"]{--tone:#618f78}
-.task-head{display:flex;gap:4px;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
-.task-head h2{margin:0;color:color-mix(in srgb,var(--tone) 75%,var(--ink));font-size:clamp(15px,4.2vw,19px);line-height:1.15;overflow-wrap:normal}
-.task-head p{font-size:13px;line-height:1.3;color:var(--mut);margin-top:5px}
-.task-count{display:grid;place-items:center;flex:none;min-width:28px;height:28px;padding:0 6px;background:var(--sf);border:1px solid var(--ln);border-radius:999px;color:var(--ink);font-weight:700;font-size:14px}
-.task-items{display:grid;gap:6px;align-content:start}
-.task-tile{min-width:0;display:flex;align-items:stretch;gap:3px;padding:4px;background:var(--sf);border:1px solid var(--ln);border-radius:12px;min-height:48px}
-.task-name{flex:1;min-width:0;border:0;background:none;color:var(--ink);font-size:15px;font-weight:700;line-height:1.25;text-align:left;padding:5px 2px;overflow-wrap:anywhere}
-.task-name small{display:block;color:var(--mut);font-weight:400;font-size:12px;margin-top:3px}
-.task-tile .hd{flex:none;align-self:stretch;width:38px;min-height:42px;border-radius:8px;padding:0;background:color-mix(in srgb,var(--tone) 20%,var(--sf));color:var(--ink);font-size:24px}
-.task-empty{text-align:center;color:var(--mut);font-size:16px;padding:22px 4px}
+.task-head{display:flex;gap:4px;justify-content:space-between;align-items:center;flex-shrink:0;margin-bottom:8px;min-height:30px}
+.task-head h2{flex:1;min-width:0;margin:0;color:color-mix(in srgb,var(--tone) 75%,var(--ink));font-size:clamp(14px,4vw,17px);line-height:1.15;overflow-wrap:normal}
+.task-count{display:grid;place-items:center;flex:none;min-width:26px;height:26px;padding:0 5px;background:var(--sf);border:1px solid var(--ln);border-radius:999px;color:var(--ink);font-weight:700;font-size:13px}
+.task-items{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
+.task-tile{min-width:0;flex:0 0 auto;display:flex;align-items:center;gap:3px;padding:4px;background:var(--sf);border:1px solid var(--ln);border-radius:12px;min-height:46px}
+.task-name{flex:1;min-width:0;border:0;background:none;color:var(--ink);font-size:14px;font-weight:700;line-height:1.2;text-align:left;padding:4px 2px}
+.task-name .task-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.task-name small{display:block;color:var(--mut);font-weight:400;font-size:11px;line-height:1.15;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.task-tile .hd{flex:none;align-self:center;width:34px;height:40px;border-radius:8px;padding:0;background:color-mix(in srgb,var(--tone) 20%,var(--sf));color:var(--ink);font-size:23px}
+.task-empty{text-align:center;color:var(--mut);font-size:15px;padding:18px 4px}
+.task-ghost{max-width:min(250px,80vw);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.task-bucket.task-drop{outline:2px solid var(--tone);outline-offset:-3px}
 #taskDialog{color:var(--ink);background:var(--sf);border:1px solid var(--ln);border-radius:22px;padding:20px;width:min(92vw,460px);max-width:92vw;max-height:85dvh;overflow-y:auto;box-shadow:var(--sh)}
 #taskDialog::backdrop{background:rgba(0,0,0,.55)}
 #taskDialog h2{margin:0 0 12px;overflow-wrap:anywhere}
@@ -265,7 +271,10 @@ function render(){try{navSave()}catch(e){}
  else if(tab=="dag"&&scr=="kies")h=kies();
  else if(scr=="timer")h=timer();else if(scr=="post")h=post();else if(scr=="after")h=after();
  else{cls="c";h=nu()}
- var a=document.getElementById("app");a.className=cls;a.innerHTML=h;
+ var a=document.getElementById("app"),isTaskBoard=tab=="taken"&&scr=="start";
+ if(a.classList.contains("task-screen"))a.querySelectorAll(".task-items").forEach(function(el,i){TASK_SCROLL[i]=el.scrollTop});
+ a.className=isTaskBoard?"task-screen":cls;a.innerHTML=h;
+ if(isTaskBoard)a.querySelectorAll(".task-items").forEach(function(el,i){el.scrollTop=TASK_SCROLL[i]||0});
  var nv=document.getElementById("nav"),nsl=nv.scrollLeft;var hb=document.querySelector(".tbh");if(hb)hb.style.display=(tab=="home"&&scr=="start")?"none":"";nv.innerHTML='<button class="tb" data-t="home" aria-current="false">'+ic("grid",24)+'<span>Home</span></button>';nv.scrollLeft=nsl;
  if(tab!=LT){LT=tab;var ab=nv.querySelector("[aria-current=true]");if(ab)nv.scrollLeft=ab.offsetLeft-(nv.clientWidth-ab.offsetWidth)/2}
  var wc=document.getElementById("wkc");if(wc){if(WSL<0){wc.scrollLeft=WK==0?Math.max(0,((new Date().getDay()+6)%7)*170):0;var n2=new Date(),nm2=n2.getHours()*60+n2.getMinutes();WST=WK==0?Math.max(0,(nm2-T0)/60*HW-120):0}else wc.scrollLeft=WSL;wc.scrollTop=WST;WSL=wc.scrollLeft}
@@ -297,23 +306,24 @@ function setB(x,nb){if(nb==0&&tdate(x)!=ds()&&!fullOk(tt().length))return;var od
 function moveDay(x,dd,m){if(dd<ds()){NOTE="Je kunt een taak niet naar het verleden slepen.";return}var c=S.items.filter(function(q){return q.k=="taak"&&q.id!=x.id&&tdate(q)==dd}).length;if(!fullOk(c))return;var od=tdate(x);if(od&&S.sched&&S.sched[od])delete S.sched[od][x.id];x.dt=dd;x.b=dd==ds()?0:(dd<=dstr(addDays(mon(0),6))?1:2);if(m!=null){S.sched=S.sched||{};(S.sched[dd]=S.sched[dd]||{})[x.id]=m}save()}
 var BN=["Vandaag","Deze week","Volgende week","Ooit"],EID=null;
 var TBN=["Vandaag","Komende dagen","Volgende week","Later / ooit"];
-var TBD=["Wat ik vandaag wil doen","Binnenkort oppakken","Mag nog even wachten","Bewaren zonder haast"];
+var TASK_SCROLL=[0,0,0,0];
 function taken(){
- var h='<h1>Taken</h1>'+(NOTE?'<p style="color:var(--ac)">'+esc(NOTE)+'</p>':'');
- h+='<div class="task-actions"><button class="btn" data-tboard="add">+ Taak</button><button class="btn s" data-tboard="quick">5 minuten over?</button></div><p class="mut" style="font-size:14px">Tik op een taak voor opties. Sleep met ⠿ naar een ander vak.</p><div class="task-board">';
+ var h='<div class="task-top"><h1>Taken</h1>'+((S.dn||[]).length?'<button class="sm s" data-tboard="recover">↶ Herstel taak</button>':'')+'</div>'+(NOTE?'<p style="color:var(--ac)">'+esc(NOTE)+'</p>':'');
+ h+='<div class="task-actions"><button class="btn" data-tboard="add">+ Taak</button><button class="btn s" data-tboard="quick">5 minuten over?</button></div><p class="mut task-hint">Tik voor opties. Sleep met ⠿ naar een ander vak.</p><div class="task-board">';
  TBN.forEach(function(n,b){var ts=S.items.filter(function(x){return x.k=="taak"&&tbkt(x)===b});
-  h+='<section class="task-bucket" data-bk="'+b+'"><div class="task-head"><div><h2>'+n+'</h2><p>'+TBD[b]+'</p></div><span class="task-count" aria-label="'+ts.length+' taken">'+ts.length+'</span></div><div class="task-items">';
+  h+='<section class="task-bucket" data-bk="'+b+'"><div class="task-head"><h2>'+n+'</h2><span class="task-count" aria-label="'+ts.length+' taken">'+ts.length+'</span></div><div class="task-items">';
   if(!ts.length)h+='<p class="task-empty">Leeg</p>';
-  ts.forEach(function(x){h+='<div class="task-tile"><button class="task-name" data-topt="'+esc(x.id)+'">'+esc(x.n)+(tdate(x)&&b>0?'<small>'+esc(dlab(tdate(x)))+'</small>':'')+'</button><button class="hd" data-dt="'+esc(x.id)+'" aria-label="Sleep '+esc(x.n)+' naar een ander vak">⠿</button></div>'});
+  ts.forEach(function(x){h+='<div class="task-tile"><button class="task-name" data-topt="'+esc(x.id)+'"><span class="task-text">'+esc(x.n)+'</span>'+(tdate(x)&&b>0?'<small>'+esc(dlab(tdate(x)))+'</small>':'')+'</button><button class="hd" data-dt="'+esc(x.id)+'" aria-label="Sleep '+esc(x.n)+' naar een ander vak">⠿</button></div>'});
   h+='</div></section>'});
  h+='</div>';
- if((S.dn||[]).length)h+='<h2>Afgerond</h2><div class="card">'+S.dn.map(function(q,i){return'<div class="blk done"><div><b>'+esc(q.item.n)+'</b></div><button class="hd" data-rs="'+i+'" aria-label="Zet terug">↩</button></div>'}).join("")+'</div>';
  return h+'<dialog id="taskDialog" aria-labelledby="taskDialogTitle"></dialog>'}
 function taskDialog(kind,id){
  var d=document.getElementById("taskDialog");if(!d)return;
  var close='<button class="btn s" data-tclose="1" style="margin-top:10px">Sluiten</button>',h='';
  if(kind=="add"){
   h='<h2 id="taskDialogTitle">Nieuwe taak</h2><label for="tn">Naam</label><input id="tn" autocomplete="off"><label for="tb">Waar zet ik hem</label><select id="tb">'+TBN.map(function(n,i){return'<option value="'+i+'"'+(i==3?" selected":"")+'>'+n+'</option>'}).join("")+'</select><label for="td">Of kies een dag</label><input id="td" type="date" min="'+ds()+'"><button class="btn" data-ta="1">Toevoegen</button>';
+ }else if(kind=="recover"){
+  h='<h2 id="taskDialogTitle">Afgeronde taak terugzetten</h2>'+((S.dn||[]).length?'<div class="stack">'+S.dn.map(function(q,i){return'<button class="btn s" data-rs="'+i+'" style="text-align:left">↶ '+esc(q.item.n)+'</button>'}).join("")+'</div>':'<p class="mut">Geen taken om terug te zetten.</p>');
  }else if(kind=="quick"){
   var ts=S.items.filter(function(x){return x.k=="taak"&&Number(x.m)>0&&Number(x.m)<=5});
   h='<h2 id="taskDialogTitle">5 minuten over?</h2>'+(ts.length?'<div class="stack">'+ts.map(function(x){return'<button class="btn s" data-topt="'+esc(x.id)+'" style="text-align:left">'+esc(x.n)+' <small>('+esc(x.m)+' min)</small></button>'}).join("")+'</div>':'<p class="mut">Geen open taken van 5 minuten of minder.</p>');
@@ -918,9 +928,9 @@ document.addEventListener("pointerdown",function(e){
   render()}
  mv(e);document.addEventListener("pointermove",mv);document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up)});
 document.addEventListener("pointerdown",function(e){var h=e.target.closest("[data-dt]");if(!h)return;e.preventDefault();
- var x=get(h.dataset.dt),g=document.createElement("div");g.className="gh";g.textContent=x.n;document.body.appendChild(g);
- function mv(ev){var wc=document.getElementById("wkc");if(wc){if(ev.clientX<50)wc.scrollLeft-=14;else if(ev.clientX>innerWidth-50)wc.scrollLeft+=14;var wr=wc.getBoundingClientRect();if(ev.clientY>wr.top&&ev.clientY<wr.top+110)wc.scrollTop-=12;else if(ev.clientY<wr.bottom&&ev.clientY>wr.bottom-70)wc.scrollTop+=12}g.style.left=(ev.clientX-20)+"px";g.style.top=(ev.clientY-24)+"px";if(ev.clientY<90)scrollBy(0,-14);else if(ev.clientY>innerHeight-140)scrollBy(0,14)}
- function up(ev){document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);document.removeEventListener("pointercancel",up);g.remove();
+ var x=get(h.dataset.dt),g=document.createElement("div"),board=!!h.closest(".task-board"),target=null;g.className=board?"gh task-ghost":"gh";g.textContent=x.n;document.body.appendChild(g);
+ function mv(ev){var wc=document.getElementById("wkc");if(wc){if(ev.clientX<50)wc.scrollLeft-=14;else if(ev.clientX>innerWidth-50)wc.scrollLeft+=14;var wr=wc.getBoundingClientRect();if(ev.clientY>wr.top&&ev.clientY<wr.top+110)wc.scrollTop-=12;else if(ev.clientY<wr.bottom&&ev.clientY>wr.bottom-70)wc.scrollTop+=12}g.style.left=(ev.clientX-20)+"px";g.style.top=(ev.clientY-24)+"px";if(board){var el=document.elementFromPoint(ev.clientX,ev.clientY),bk=el&&el.closest(".task-bucket");if(target!==bk){if(target)target.classList.remove("task-drop");target=bk;if(target)target.classList.add("task-drop")}}else if(ev.clientY<90)scrollBy(0,-14);else if(ev.clientY>innerHeight-140)scrollBy(0,14)}
+ function up(ev){document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",up);document.removeEventListener("pointercancel",up);g.remove();if(target)target.classList.remove("task-drop");if(board&&ev.type=="pointercancel")return;
   var el=document.elementFromPoint(ev.clientX,ev.clientY),bk=el&&el.closest("[data-bk]");
   var dy=el&&el.closest("[data-day]");if(bk){var nb=+bk.dataset.bk;if(nb!=tbkt(x))setB(x,nb)}else if(dy){var gr=el.closest("[data-g]"),mm=null;if(gr){var rr=gr.getBoundingClientRect();mm=Math.max(T0,Math.min(T1-15,Math.round((T0+(ev.clientY-rr.top)/HW*60)/15)*15))}moveDay(x,dy.dataset.day,mm)}render()}
  mv(e);document.addEventListener("pointermove",mv);document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up)});
